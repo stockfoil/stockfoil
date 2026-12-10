@@ -7,7 +7,7 @@ import {GuardrailController} from "../src/GuardrailController.sol";
 import {DecisionRegistry} from "../src/DecisionRegistry.sol";
 import {IndexVault} from "../src/IndexVault.sol";
 import {AggregatorV3Interface} from "../src/interfaces/AggregatorV3Interface.sol";
-import {MockERC20, MockFeed, MockAdapter} from "../test/mocks/Mocks.sol";
+import {MockERC20, DemoFeed, MockAdapter} from "../test/mocks/Mocks.sol";
 
 /// Deploys GuardrailController, DecisionRegistry and IndexVault, and wires them.
 ///
@@ -44,12 +44,13 @@ contract Deploy is Script {
             uint16[3] memory caps = [uint16(1500), uint16(1500), uint16(2500)];
             for (uint256 i; i < 3; ++i) {
                 MockERC20 t = new MockERC20(string.concat("Stockfoil demo ", syms[i], " (no value)"), syms[i], 18);
-                MockFeed f = new MockFeed(8, px[i]);
+                DemoFeed f = new DemoFeed(8, px[i]);
                 guard.listAsset(address(t), f, caps[i], 3 days);
                 dex.setPrice(address(t), uint256(px[i]) * 1e10);
                 console2.log(syms[i], address(t), address(f));
             }
             guard.setAdapter(address(dex), true);
+            vault.setCaps(1_000_000e6, 0); // demo tokens have no value: no launch cap
             MockERC20(base).mint(sender, 100_000e6);
             MockERC20(base).approve(address(vault), 100_000e6);
             vault.deposit(100_000e6, sender);

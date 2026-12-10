@@ -38,7 +38,7 @@ Resources: `stockfoil://nav`, `stockfoil://weights`, `stockfoil://macro-risk`, `
 
 ## The limits it checks
 
-No stock above 15% of NAV (T-bills 25%) · at most 5% of NAV sold per UTC day · every fill within 1% of the Chainlink price · NAV drop at most 1.5% per rebalance · cash at least 2% · no stale price, and none while the L2 sequencer is down. These mirror `IndexVault.rebalance()`, which reverts on any breach.
+No stock above 15% of NAV (T-bills 25%) · at most 5% of NAV sold per UTC day · every fill within 0.5% of the Chainlink price · NAV drop at most 1.5% per rebalance · cash at least 2% · no stale price, and none while the L2 sequencer is down. These mirror `IndexVault.rebalance()`, which reverts on any breach.
 
 ## Data source
 

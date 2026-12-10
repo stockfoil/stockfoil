@@ -18,7 +18,12 @@ contract GuardrailController is Ownable2Step {
     uint16 public constant HARD_MAX_DAILY_TURNOVER_BPS = 2_000; // 20% of NAV per day
     uint16 public constant HARD_MAX_SLIPPAGE_BPS = 300; // 3% per trade vs oracle
     uint16 public constant HARD_MAX_VALUE_LOSS_BPS = 500; // 5% NAV loss per rebalance
-    uint32 public constant HARD_MAX_PRICE_AGE = 3 days;
+    uint32 public constant HARD_MAX_PRICE_AGE = 5 days; // valuation only: covers a holiday weekend; cash in/out needs freshAge
+    uint32 public constant HARD_MAX_FRESH_AGE = 26 hours;
+    uint32 public constant MIN_FRESH_AGE = 15 minutes;
+    uint16 public constant HARD_MAX_WEEKLY_LOSS_BPS = 1_000; // 10% NAV loss from rebalances per 7 days
+    uint16 public constant HARD_MAX_FEE_BPS = 100; // 1% entry or exit fee, kept by the vault for remaining holders
+    uint32 public constant CORPORATE_ACTION_WINDOW = 1 days;
     uint32 public constant MIN_SEQUENCER_GRACE = 10 minutes;
     uint8 public constant MAX_ASSETS = 16;
 
@@ -33,18 +38,25 @@ contract GuardrailController is Ownable2Step {
 
     // ---- current limits (defaults from the spec) ----
     uint16 public maxDailyTurnoverBps = 500; // <= 5% of NAV moved per 24h
-    uint16 public maxSlippageBps = 100; // each trade must return >= oracle value - 1%
+    uint16 public maxSlippageBps = 50; // each trade must return >= oracle value - 0.5%
     uint16 public maxValueLossBps = 150; // NAV after a rebalance >= NAV before - 1.5%
     uint16 public minCashBps = 200; // keep >= 2% in the base stablecoin for withdrawals
     uint32 public sequencerGrace = 1 hours;
+    // ---- launch safety (audit H-1, M-3) ----
+    uint32 public freshAge = 6 hours; // cash deposits/withdrawals and trades need every price in use to be this fresh
+    uint16 public maxWeeklyLossBps = 50; // rebalances may lose at most 0.5% of NAV per 7-day window in total
+    uint16 public entryFeeBps = 30; // 0.3%: covers the oracle's deviation threshold so stale-price entry is unprofitable
+    uint16 public exitFeeBps = 30; // 0.3% on cash exits; in-kind exits pay none
 
     AggregatorV3Interface public immutable sequencerFeed; // zero = no L2 sequencer check
     address public guardian;
     bool public paused;
+    bool public exitsHalted; // guardian switch: stops cash withdrawals at a NAV it does not trust; in-kind stays open
 
     address[] internal _assets;
     mapping(address => AssetConfig) internal _cfg;
     mapping(address => bool) public adapterAllowed;
+    mapping(address => uint32) public freshAgeOf; // per-asset override of freshAge (e.g. a T-bill fund priced daily)
 
     event AssetListed(address indexed token, address feed, uint16 maxWeightBps, uint32 maxAge);
     event AssetUpdated(address indexed token, uint16 maxWeightBps, uint32 maxAge, bool buyable);
@@ -53,6 +65,9 @@ contract GuardrailController is Ownable2Step {
     event GuardianSet(address guardian);
     event Paused(address by);
     event Unpaused(address by);
+    event ExitsHalted(address by, bool halted);
+    event FreshAgeSet(address indexed token, uint32 age);
+    event SafetySet(uint32 freshAge, uint16 maxWeeklyLossBps, uint16 entryFeeBps, uint16 exitFeeBps);
 
     error NotGuardian();
     error AboveHardCeiling();
@@ -64,6 +79,8 @@ contract GuardrailController is Ownable2Step {
     error SequencerGrace();
     error BadPrice(address token);
     error StalePrice(address token);
+    error OraclePaused(address token);
+    error CorporateAction(address token);
 
     constructor(address owner_, address guardian_, AggregatorV3Interface sequencerFeed_) Ownable(owner_) {
         guardian = guardian_;
@@ -115,6 +132,26 @@ contract GuardrailController is Ownable2Step {
         emit LimitsSet(dailyTurnover, slippage, valueLoss, minCash);
     }
 
+    function setSafety(uint32 fresh, uint16 weeklyLoss, uint16 entryFee, uint16 exitFee) external onlyOwner {
+        if (
+            fresh < MIN_FRESH_AGE || fresh > HARD_MAX_FRESH_AGE || weeklyLoss > HARD_MAX_WEEKLY_LOSS_BPS
+                || entryFee > HARD_MAX_FEE_BPS || exitFee > HARD_MAX_FEE_BPS
+        ) revert AboveHardCeiling();
+        freshAge = fresh;
+        maxWeeklyLossBps = weeklyLoss;
+        entryFeeBps = entryFee;
+        exitFeeBps = exitFee;
+        emit SafetySet(fresh, weeklyLoss, entryFee, exitFee);
+    }
+
+    /// Per-asset freshness, for feeds that update on a slower schedule than the stocks (0 = use freshAge).
+    function setFreshAge(address token, uint32 age) external onlyOwner {
+        if (!_cfg[token].listed) revert NotListed();
+        if (age != 0 && (age < MIN_FRESH_AGE || age > HARD_MAX_FRESH_AGE)) revert AboveHardCeiling();
+        freshAgeOf[token] = age;
+        emit FreshAgeSet(token, age);
+    }
+
     function setSequencerGrace(uint32 grace) external onlyOwner {
         if (grace < MIN_SEQUENCER_GRACE) revert AboveHardCeiling();
         sequencerGrace = grace;
@@ -138,6 +175,18 @@ contract GuardrailController is Ownable2Step {
         emit Unpaused(msg.sender);
     }
 
+    /// The guardian or owner can stop cash withdrawals (e.g. around a corporate action); only the owner reopens.
+    function haltExits() external {
+        if (msg.sender != guardian && msg.sender != owner()) revert NotGuardian();
+        exitsHalted = true;
+        emit ExitsHalted(msg.sender, true);
+    }
+
+    function resumeExits() external onlyOwner {
+        exitsHalted = false;
+        emit ExitsHalted(msg.sender, false);
+    }
+
     // ------------------------------------------------------------------ views
 
     function assets() external view returns (address[] memory) {
@@ -152,18 +201,54 @@ contract GuardrailController is Ownable2Step {
         return _cfg[token].listed;
     }
 
-    /// USD price with 18 decimals. Reverts if the sequencer is down or just restarted,
-    /// or the answer is non-positive, from the future, or older than the asset's maxAge.
-    /// (Chainlink's pause flag on Robinhood equity feeds is advisory; staleness is the guard.)
+    /// USD price with 18 decimals, for valuation. Reverts if the sequencer is down or just restarted, the answer
+    /// is non-positive, from the future or older than the asset's maxAge, the issuer has paused the token's
+    /// oracle, or a corporate action (UI multiplier change) is within a day.
     function price(address token) public view returns (uint256) {
+        return _price(token, _cfg[token].maxAge);
+    }
+
+    /// Same as price(), but the answer must also be no older than freshAge. Used for cash in/out and trades.
+    function freshPrice(address token) public view returns (uint256) {
+        uint32 a = _cfg[token].maxAge;
+        uint32 f = freshAgeOf[token] != 0 ? freshAgeOf[token] : freshAge;
+        return _price(token, f < a ? f : a);
+    }
+
+    /// Non-reverting freshness check for ERC-4626 max* views.
+    function isFresh(address token) external view returns (bool) {
+        try this.freshPrice(token) returns (uint256) {
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function _price(address token, uint256 maxAge) internal view returns (uint256) {
         AssetConfig storage c = _cfg[token];
         if (!c.listed) revert NotListed();
         checkSequencer();
+        _checkIssuer(token);
         (, int256 answer,, uint256 updatedAt,) = c.feed.latestRoundData();
         if (answer <= 0) revert BadPrice(token);
-        if (updatedAt > block.timestamp || block.timestamp - updatedAt > c.maxAge) revert StalePrice(token);
+        if (updatedAt > block.timestamp || block.timestamp - updatedAt > maxAge) revert StalePrice(token);
         uint8 d = c.feed.decimals();
         return d <= 18 ? uint256(answer) * 10 ** (18 - d) : uint256(answer) / 10 ** (d - 18);
+    }
+
+    /// Robinhood stock tokens expose oraclePaused() and a scheduled UI multiplier (splits, dividends). Tokens
+    /// without these functions skip the check.
+    function _checkIssuer(address token) internal view {
+        (bool ok, bytes memory r) = token.staticcall(abi.encodeWithSignature("oraclePaused()"));
+        if (ok && r.length >= 32 && abi.decode(r, (bool))) revert OraclePaused(token);
+        (bool ok1, bytes memory m) = token.staticcall(abi.encodeWithSignature("uiMultiplier()"));
+        (bool ok2, bytes memory nm) = token.staticcall(abi.encodeWithSignature("newUIMultiplier()"));
+        (bool ok3, bytes memory at) = token.staticcall(abi.encodeWithSignature("effectiveAt()"));
+        if (!(ok1 && ok2 && ok3) || m.length < 32 || nm.length < 32 || at.length < 32) return;
+        if (abi.decode(m, (uint256)) == abi.decode(nm, (uint256))) return;
+        uint256 when = abi.decode(at, (uint256));
+        uint256 dist = when > block.timestamp ? when - block.timestamp : block.timestamp - when;
+        if (dist <= CORPORATE_ACTION_WINDOW) revert CorporateAction(token);
     }
 
     /// USD value (18 decimals) of `amount` raw units of a listed token.

@@ -35,11 +35,12 @@ contract ConfigureMainnet is Script {
         UniswapV3Adapter dex = new UniswapV3Adapter(ISwapRouter02(ROUTER), msg.sender);
         Asset[8] memory a = assets();
         for (uint256 i; i < a.length; ++i) {
-            guard.listAsset(a[i].token, AggregatorV3Interface(a[i].feed), a[i].capBps, 3 days);
+            guard.listAsset(a[i].token, AggregatorV3Interface(a[i].feed), a[i].capBps, 5 days);
             dex.setPoolFee(USDG, a[i].token, a[i].fee);
             console2.log(a[i].sym, a[i].token);
         }
         guard.setAdapter(address(dex), true);
+        guard.setFreshAge(a[7].token, 26 hours); // SGOV prints once a day
         vm.stopBroadcast();
         console2.log("UniswapV3Adapter", address(dex));
     }

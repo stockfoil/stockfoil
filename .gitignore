@@ -10,3 +10,6 @@ frontend/_old-lore/
 brand/source/
 *.log
 contracts/broadcast/*/31337/
+contracts/broadcast/*/*/dry-run/
+contracts/cache/
+contracts/out/

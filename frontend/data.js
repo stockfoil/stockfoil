@@ -72,7 +72,7 @@ const AGENTS = {
       { id: "orc", label: "Oracles fresh", sub: "every listed feed", kind: "check", col: 1, row: 0 },
       { id: "cap", label: "Cap", sub: "≤ 15% per stock", kind: "check", col: 1, row: 1 },
       { id: "turn", label: "Turnover", sub: "≤ 5% sold per day", kind: "check", col: 1, row: 2 },
-      { id: "slip", label: "Slippage", sub: "≤ 1% vs oracle", kind: "check", col: 1, row: 3 },
+      { id: "slip", label: "Slippage", sub: "≤ 0.5% vs oracle", kind: "check", col: 1, row: 3 },
       { id: "cash", label: "Cash", sub: "≥ 2% after trades", kind: "check", col: 1, row: 4 },
       { id: "verdict", label: "Verdict", sub: "approve · trim · hold", kind: "step", col: 2, row: 2 },
       { id: "out", label: "To the Steward", sub: "final weights", kind: "step", col: 3, row: 2 },

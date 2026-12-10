@@ -61,6 +61,9 @@ contract IndexVaultTest is Test {
         guard.listAsset(address(aapl), fA, 1500, 1 days);
         guard.listAsset(address(bill), fB, 2500, 3 days);
         guard.setAdapter(address(dex), true);
+        vault.setCaps(type(uint256).max, 0);
+        guard.setSafety(26 hours, 1_000, 0, 0); // limit tests below use exact amounts: no fees here (see AuditFixes)
+        guard.setLimits(500, 100, 150, 200);
         vm.stopPrank();
 
         _deposit(alice, 1_000_000 * M);
@@ -309,6 +312,8 @@ contract IndexVaultTest is Test {
         // fresh vault, attacker front-runs the first depositor with a 1-unit deposit + donation
         DecisionRegistry r2 = new DecisionRegistry();
         IndexVault v2 = new IndexVault(IERC20Metadata(address(usdg)), "T", "T", guard, r2, owner, pm);
+        vm.prank(owner);
+        v2.setCaps(type(uint256).max, 0);
         address attacker = makeAddr("attacker");
         usdg.mint(attacker, 100_001 * M);
         vm.startPrank(attacker);

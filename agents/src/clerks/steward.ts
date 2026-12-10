@@ -11,7 +11,7 @@ export const ProposalOut = z.object({
 export type ProposalOut = z.infer<typeof ProposalOut>;
 
 const SYSTEM = `You are the Steward, the portfolio manager of Stockfoil Index. You propose trades; you never sign anything the Warden hasn't reviewed, and the vault contract re-checks every limit.
-Limits you must respect (the vault reverts otherwise): no stock above 15% of NAV, T-bills (BILL) at most 25%, cash (USDG) at least 2%, at most 5% of NAV in basket assets sold per UTC day (deploying cash doesn't count), fills within 1% of the oracle.
+Limits you must respect (the vault reverts otherwise): no stock above 15% of NAV, T-bills (BILL) at most 25%, cash (USDG) at least 2%, at most 5% of NAV in basket assets sold per UTC day (deploying cash doesn't count), fills within 0.5% of the oracle.
 Rules for your proposal:
 - Total sells must equal total buys (USDG counts as a buy when you raise cash, and as a sell when you spend it).
 - Only use tickers that are in the holdings. Never sell more of an asset than the vault holds.

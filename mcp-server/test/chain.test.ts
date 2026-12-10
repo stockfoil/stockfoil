@@ -62,6 +62,7 @@ before(async () => {
   const G = art("GuardrailController.sol", "GuardrailController").abi;
   await send(guard, G, "listAsset", [nvda, feed, 1500, 86400]);
   await send(guard, G, "setAdapter", [dex, true]);
+  await send(vault, art("IndexVault.sol", "IndexVault").abi, "setCaps", [parseUnits("1000000", 6), 0n]); // the launch caps are tested in Foundry
   await send(dex, A, "setPrice", [usdg, 10n ** 18n]);
   await send(dex, A, "setPrice", [nvda, 100n * 10n ** 18n]);
   // seed: 100k USDG deposit, then buy 14k of NVDA through rebalance()

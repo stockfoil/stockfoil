@@ -27,7 +27,7 @@ forge test
 What the Portfolio Manager key (the executor) can and cannot do:
 
 - It can only call `rebalance()`: swaps between USDG and listed tokens, through allow-listed adapters.
-- Every fill must be within `maxSlippageBps` (1%) of the Chainlink price. `minOut` comes from the oracle, not from the agent.
+- Every fill must be within `maxSlippageBps` (0.5%) of the Chainlink price. `minOut` comes from the oracle, not from the agent.
 - After the trades, the vault checks the real portfolio:
   - NAV drop ≤ 1.5%
   - each stock ≤ its cap (15%, T-bills 25%), unless this rebalance lowered it
@@ -80,7 +80,7 @@ Static. Serve `frontend/` with any static server. The scenarios in the counting 
 - **No L2 sequencer uptime feed is published for Robinhood Chain**, so the controller runs with `SEQUENCER_FEED=0x0` and relies on the price-age limit.
 - **Testnet (46630):** no official USDG and no Chainlink feeds, so the testnet deployment uses `DEMO=true` (labelled no-value tokens, real vault rules).
 - **The clerks** quote every leg on Uniswap QuoterV2 (mainnet, read-only) against Chainlink; a leg with no pool or feed holds the cycle.
-- Mainnet deployment is not done: it needs an external audit first.
+- Mainnet: `script/DeployMainnet.s.sol` deploys everything and hands ownership to a 48 h TimelockController (tested on a mainnet fork).
 
 ## Testnet deployment (Robinhood Chain testnet, 46630)
 
@@ -88,12 +88,28 @@ Source verified on [the explorer](https://explorer.testnet.chain.robinhood.com).
 
 | Contract | Address |
 |---|---|
-| IndexVault (sfIDX) | `0x069b8B43A50955A0C5b10e1258660399a70Cf063` |
-| GuardrailController | `0xC9aeA6A817adBC2c1018D7e52C8322b9509c79a3` |
-| DecisionRegistry | `0x91a59aA157BB1B8834D86339a679866bff4C687b` |
-| dUSDG (base) | `0xB6baAb583BFC84276515B1F5f0EEF85C3cCB3FF2` |
-| MockAdapter | `0xD7498eA35203F88e55e60D064f1024E818cE46cA` |
+| IndexVault (sfIDX) | `0xc41eedD453ef752fc7c3B1b84d228b51BB0DaEDa` |
+| GuardrailController | `0x8f8931F7C71136c304518362DbB65125d2a5e7ac` |
+| DecisionRegistry | `0xb3A1Db743165CB8915219d0C0245761A73427EB5` |
+| dUSDG (base) | `0xBF10b92c8de1fc1a33D1201B0F5d22F8806F60a4` |
+| MockAdapter | `0x10dD9CEEc1c105b3bBa4fAAe8C589Ef64cbe7308` |
 
-- First rebalance (3% dNVDA, 2% dBILL, rationale hash from a live clerks' cycle): `0xbc9259fc7727f9e94587b37cd97d6c791c18c8cd95b818afb73b126cfb8bac8e`. A 20% dNVDA order reverts on the 15% cap.
+- First rebalance (3% dNVDA, 2% dBILL, rationale hash from a live clerks' cycle): `0x4db98248584e20cf659d5eb9e4c84bb585c4b3e2ba566bc98003eefb760550fe`. A 20% dNVDA order reverts on the 15% cap.
 - The vault also received and holds 1 official testnet TSLA stock token, so a contract can hold stock tokens.
-- Point the MCP server at it: `STOCKFOIL_RPC_URL=https://rpc.testnet.chain.robinhood.com STOCKFOIL_VAULT=0x069b8B43A50955A0C5b10e1258660399a70Cf063 STOCKFOIL_CHAIN_ID=46630 npx -y stockfoil-mcp`
+- Point the MCP server at it: `STOCKFOIL_RPC_URL=https://rpc.testnet.chain.robinhood.com STOCKFOIL_VAULT=0xc41eedD453ef752fc7c3B1b84d228b51BB0DaEDa STOCKFOIL_CHAIN_ID=46630 npx -y stockfoil-mcp`
+
+## Security review (internal, December 2026)
+
+An independent internal review (not a third-party audit firm) attacked the contracts with proof tests, including on a mainnet fork. No direct theft path for a compromised executor was found. Every finding below is fixed and has a regression test in `contracts/test/AuditFixes.t.sol`.
+
+| ID | Finding | Fix |
+|---|---|---|
+| H-1 | Deposits and cash withdrawals at stale (weekend) prices could be arbitraged risk-free | Cash in/out needs every held price fresh (6 h for stocks, 26 h for SGOV); 0.3% entry and exit fee kept by the vault; in-kind exit always open |
+| H-2 | One key was owner, guardian and executor | Mainnet deploy hands all ownership to a 48 h timelock; the executor must be a separate key |
+| M-1 | A three-day weekend froze every NAV path; ERC-4626 `max*` views reverted | Valuation age up to 5 days; `max*` return 0 instead of reverting |
+| M-2 | One paused stock token blocked the in-kind exit | `redeemInKindSkipping` leaves chosen tokens behind |
+| M-3 | A compromised executor could bleed NAV slowly or trade at stale prices | Slippage limit 0.5%; rolling 0.5%-per-week loss budget; trades need fresh prices |
+| M-4 | Issuer oracle pause and corporate actions were ignored | Pricing refuses `oraclePaused()` and a UI-multiplier change within a day; guardian can halt cash exits |
+| L-4, L-5 | Adapter ownership; base asset listed by mistake | Adapter uses Ownable2Step; the base is never counted twice |
+
+Launch caps: 25,000 USDG in total and 5,000 per address, raised only through the timelock. A third-party audit is still recommended before raising them.

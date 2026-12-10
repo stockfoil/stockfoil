@@ -254,7 +254,7 @@
     const path = (off) => { let d = ""; for (let x = 20; x <= 400; x += 6) d += (x === 20 ? "M" : "L") + x + "," + (f(x) + off).toFixed(1); return d; };
     S("path", { d: path(-22), class: "ln dash" }, s); S("path", { d: path(22), class: "ln dash" }, s);
     S("path", { d: path(0), class: "ln glow" }, s);
-    T(s, 24, 112, "+1%"); T(s, 24, 200, "−1%");
+    T(s, 24, 112, "+0.5%"); T(s, 24, 200, "−0.5%");
     label(s, 300, 44, "CHAINLINK");
     const fills = [[70, -8], [118, 12], [160, -4], [205, 15], [250, -14], [292, 46], [340, 6], [380, -10]];
     const g = S("g", {}, s);
@@ -346,7 +346,7 @@
     const tv = T(s, 140 + 10 * SC * 2 + 14, gy, "6.0% / 5.0%", { style: "font-size:12px;fill:#555" });
     const checks = S("g", { opacity: 0 }, s); checks.style.transition = "opacity .4s";
     let cx = 30;
-    ["slippage ≤ 1%", "NAV drop ≤ 1.5%", "caps", "cash ≥ 2%", "turnover ≤ 5%"].forEach((c) => { S("rect", { x: cx, y: gy + 34, width: 10, height: 10, class: "sq-g" }, checks); T(checks, cx + 16, gy + 43, c, { style: "font-size:11px;fill:#222" }); cx += 16 + c.length * 7 + 22; });
+    ["slippage ≤ 0.5%", "NAV drop ≤ 1.5%", "caps", "cash ≥ 2%", "turnover ≤ 5%"].forEach((c) => { S("rect", { x: cx, y: gy + 34, width: 10, height: 10, class: "sq-g" }, checks); T(checks, cx + 16, gy + 43, c, { style: "font-size:11px;fill:#222" }); cx += 16 + c.length * 7 + 22; });
     T(checks, 30, gy + 78, "NOTCH #1 · 0x53d066f8…e179ef · SIMULATED", { style: "font-size:11px;fill:#18a862" });
     function set(step) {
       document.querySelectorAll("#steps li").forEach((li) => li.classList.toggle("on", +li.dataset.step === step));

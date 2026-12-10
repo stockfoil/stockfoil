@@ -3,7 +3,7 @@ pragma solidity ^0.8.26;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {ISwapAdapter} from "../interfaces/ISwapAdapter.sol";
 
 /// Uniswap v3 SwapRouter02 (no deadline field in the params struct).
@@ -26,7 +26,7 @@ interface ISwapRouter02 {
 ///         picked for each pair. Pulls exactly `amountIn` from the caller and sends the output straight back to it.
 ///         Holds nothing between calls. The vault never trusts this contract: it measures its own balances and
 ///         enforces its oracle floor itself.
-contract UniswapV3Adapter is ISwapAdapter, Ownable {
+contract UniswapV3Adapter is ISwapAdapter, Ownable2Step {
     using SafeERC20 for IERC20;
 
     ISwapRouter02 public immutable router;

@@ -83,12 +83,14 @@ export async function buildDeposit(cfg: ChainConfig, amount: string, receiver: s
   ]);
   const amt = parseUnits(amount, dec);
   if (amt === 0n) throw new Error("amount must be above 0");
-  if (max === 0n) throw new Error("Deposits are paused on this vault (maxDeposit is 0).");
+  if (max === 0n) throw new Error("The vault isn't taking cash deposits right now: it is paused, a held stock's price is stale (deposits open while US markets are trading), or the deposit cap is reached. Try again during market hours.");
+  if (amt > max) throw new Error(`At most ${formatUnits(max, dec)} ${sym} can be deposited for this address right now (launch deposit cap).`);
   const shares = await c.readContract({ address: cfg.vault, abi: VAULT_ABI, functionName: "previewDeposit", args: [amt] });
   return {
     chainId: cfg.chainId,
     asset: { address: asset, symbol: sym, decimals: dec },
     expectedShares: formatUnits(shares, sdec),
+    note: "Shares are priced after a 0.3% entry fee that stays in the vault for existing holders.",
     transactions: [
       { step: 1, description: `Approve the vault to take ${amount} ${sym}`, to: asset, value: "0", data: encodeFunctionData({ abi: ERC20_ABI, functionName: "approve", args: [cfg.vault, amt] }) },
       { step: 2, description: `Deposit ${amount} ${sym} into the vault for ${getAddress(receiver)}`, to: cfg.vault, value: "0", data: encodeFunctionData({ abi: VAULT_ABI, functionName: "deposit", args: [amt, getAddress(receiver)] }) },

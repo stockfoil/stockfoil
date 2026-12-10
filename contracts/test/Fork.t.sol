@@ -40,9 +40,11 @@ contract ForkTest is Test {
         reg.setVault(address(vault));
         dex = new UniswapV3Adapter(ISwapRouter02(ROUTER), owner);
         vm.startPrank(owner);
-        guard.listAsset(NVDA, AggregatorV3Interface(NVDA_FEED), 1500, 3 days); // hard ceiling; covers a weekend (Fri close to Mon open is about 64 h)
-        guard.listAsset(SGOV, AggregatorV3Interface(SGOV_FEED), 2500, 3 days);
+        guard.listAsset(NVDA, AggregatorV3Interface(NVDA_FEED), 1500, 5 days); // valuation age; covers a holiday weekend
+        guard.listAsset(SGOV, AggregatorV3Interface(SGOV_FEED), 2500, 5 days);
+        guard.setFreshAge(SGOV, 26 hours); // SGOV prints once a day
         guard.setAdapter(address(dex), true);
+        vault.setCaps(1_000_000e6, 0);
         dex.setPoolFee(USDG, NVDA, 500);
         dex.setPoolFee(USDG, SGOV, 3000);
         vm.stopPrank();
@@ -106,8 +108,42 @@ contract ForkConfigTest is Test {
         GuardrailController guard = new GuardrailController(address(this), address(this), AggregatorV3Interface(address(0)));
         for (uint256 i; i < a.length; ++i) {
             assertGt(a[i].token.code.length, 0, a[i].sym);
-            guard.listAsset(a[i].token, AggregatorV3Interface(a[i].feed), a[i].capBps, 3 days);
+            guard.listAsset(a[i].token, AggregatorV3Interface(a[i].feed), a[i].capBps, 5 days);
             assertGt(guard.price(a[i].token), 0, a[i].sym); // fresh, positive Chainlink price
         }
+    }
+}
+
+import {DeployMainnet} from "../script/DeployMainnet.s.sol";
+
+/// Runs the real mainnet deploy script on a fork, then checks the roles and that a single key can't drain.
+contract ForkDeployTest is Test {
+    function test_fork_deployScriptHandsEverythingToTheTimelock() public {
+        string memory rpc = vm.envOr("FORK_RPC", string(""));
+        if (bytes(rpc).length == 0) return;
+        vm.createSelectFork(rpc);
+        address clerks = makeAddr("clerks");
+        vm.setEnv("EXECUTOR", vm.toString(clerks));
+        DeployMainnet d = new DeployMainnet();
+        DeployMainnet.Out memory o = d.run();
+        address admin = address(this); // the script's signer
+        assertEq(o.vault.executor(), clerks);
+        assertEq(o.guard.guardian(), admin);
+        assertEq(o.guard.assets().length, 8);
+        assertEq(o.vault.depositCap(), 25_000e6);
+        // the admin key alone can no longer change anything...
+        vm.prank(admin);
+        vm.expectRevert();
+        o.guard.setAdapter(admin, true);
+        // ...it has to queue it for 48 h
+        vm.prank(admin);
+        o.timelock.schedule(address(o.guard), 0, abi.encodeCall(o.guard.setAdapter, (admin, true)), 0, 0, 48 hours);
+        vm.prank(admin);
+        vm.expectRevert();
+        o.timelock.execute(address(o.guard), 0, abi.encodeCall(o.guard.setAdapter, (admin, true)), 0, 0);
+        // the guardian can still pause at once
+        vm.prank(admin);
+        o.guard.pause();
+        assertTrue(o.guard.paused());
     }
 }

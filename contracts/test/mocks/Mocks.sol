@@ -77,3 +77,19 @@ contract MockAdapter is ISwapAdapter {
         MockERC20(tokenOut).mint(msg.sender, out);
     }
 }
+
+/// Demo-only feed for testnets that have no Chainlink: a fixed price that always reads as just updated.
+/// Clearly not an oracle; it lets the real vault rules run on a chain without real prices.
+contract DemoFeed is AggregatorV3Interface {
+    uint8 public immutable decimals;
+    int256 public immutable answer;
+
+    constructor(uint8 d, int256 a) {
+        decimals = d;
+        answer = a;
+    }
+
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80) {
+        return (1, answer, block.timestamp, block.timestamp, 1);
+    }
+}

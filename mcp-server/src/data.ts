@@ -8,10 +8,15 @@ export const LIMITS = {
   capStockPct: 15,
   capBillPct: 25,
   dailyTurnoverPct: 5,
-  slippagePct: 1,
+  slippagePct: 0.5,
   valueLossPct: 1.5,
   minCashPct: 2,
   maxPriceAgeH: 24,
+  weeklyLossPct: 0.5,
+  entryFeePct: 0.3,
+  exitFeePct: 0.3,
+  depositCapUsd: 25_000,
+  accountCapUsd: 5_000,
 } as const;
 
 export const HARD_CEILINGS = {
@@ -19,7 +24,9 @@ export const HARD_CEILINGS = {
   dailyTurnoverPct: 20,
   slippagePct: 3,
   valueLossPct: 5,
-  maxPriceAgeH: 72,
+  maxPriceAgeH: 120,
+  weeklyLossPct: 10,
+  feePct: 1,
 } as const;
 
 export const ASSETS: Asset[] = [
