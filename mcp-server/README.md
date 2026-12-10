@@ -54,4 +54,4 @@ STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com  STOCKFOIL_CHAIN_ID=46
 
 Prototype. The contracts are written and tested but **not deployed and not audited**. Nothing here is an offer or investment advice, and stock tokens on Robinhood Chain aren't available in every country.
 
-[stockfoil.org](https://stockfoil.org) · [GitHub](https://github.com/stockfoil) · X (coming soon)
+[stockfoil.org](https://stockfoil.org) · [GitHub](https://github.com/stockfoil/stockfoil) · X (coming soon)

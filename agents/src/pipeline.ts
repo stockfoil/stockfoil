@@ -8,6 +8,7 @@ import { almanac } from "./clerks/almanac.js";
 import { measurer } from "./clerks/measurer.js";
 import { steward, toRecord } from "./clerks/steward.js";
 import { warden } from "./clerks/warden.js";
+import { quoteLegs, type LegQuote } from "./sources/quotes.js";
 
 export interface CycleOptions {
   label: string; // what prompted this cycle
@@ -18,6 +19,7 @@ export interface CycleOptions {
   macro?: MacroData | null; // injected in tests; fetched from FRED otherwise
   prices?: PriceSet; // injected in tests; Polygon if a key is set, else the labelled fixture
   today?: string;
+  quote?: typeof quoteLegs; // injected in tests; live Uniswap quotes otherwise (STOCKFOIL_LIVE_QUOTES=0 turns them off)
   onStep?: (clerk: string, text: string) => void;
 }
 
@@ -25,7 +27,8 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   const step = o.onStep ?? (() => {});
   const usage: Record<string, Usage> = {};
   const today = o.today ?? new Date().toISOString().slice(0, 10);
-  const slip = o.expectedSlippagePct ?? Number(process.env.STOCKFOIL_EXPECTED_SLIPPAGE ?? 0.4);
+  let slip = o.expectedSlippagePct ?? Number(process.env.STOCKFOIL_EXPECTED_SLIPPAGE ?? 0.4);
+  let slipSource = o.expectedSlippagePct !== undefined ? "given" : "assumed";
 
   // a data source failing must not kill the cycle: note it, carry on without it, and say so in the transcript
   const notes: string[] = [];
@@ -41,7 +44,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   const [m, q] = await Promise.all([almanac(llm, { macro: macroData, context: o.context, today }), measurer(llm, { ind })]);
   usage.Almanac = m.usage; usage.Measurer = q.usage;
   const macroText = `${m.data.read} Risk score ${m.data.riskScore} (${m.data.label}); bias: ${m.data.bias}.`;
-  const quantText = `${notes.length ? notes.join(" ") + " " : ""}${q.data.read} Average 60-day correlation ${ind.avgCorrelation60d}. Prices: ${ind.source}. Expected fill vs oracle assumed at ${slip}% (no DEX quotes wired in yet).`;
+  const quantText = `${notes.length ? notes.join(" ") + " " : ""}${q.data.read} Average 60-day correlation ${ind.avgCorrelation60d}. Prices: ${ind.source}.`;
   step("Almanac", macroText); step("Measurer", quantText);
 
   const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds });
@@ -51,6 +54,27 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   const stewardText = `${s.data.case} Sells: ${legs(proposal.sells)}. Buys: ${legs(proposal.buys)}.${s.repaired ? " (corrected once before review)" : ""}`;
   step("Steward", stewardText);
 
+  // price impact of each leg, quoted on the real pools at the vault's size, against the Chainlink price
+  const quoteNav = Number(process.env.STOCKFOIL_QUOTE_NAV_USD ?? (composition.source?.startsWith("chain") ? composition.navUsd : 10_000));
+  const quoteLegsIn = [...Object.entries(proposal.sells).map(([sym, pct]) => ({ sym, side: "sell" as const, usd: (pct / 100) * quoteNav })),
+    ...Object.entries(proposal.buys).map(([sym, pct]) => ({ sym, side: "buy" as const, usd: (pct / 100) * quoteNav }))];
+  let quoteText = "";
+  const useLive = o.expectedSlippagePct === undefined && (o.quote || process.env.STOCKFOIL_LIVE_QUOTES !== "0");
+  if (quoteLegsIn.length && useLive) {
+    try {
+      const q: LegQuote[] = await (o.quote ?? quoteLegs)(quoteLegsIn);
+      const blocked = q.filter((x) => x.impactPct === null);
+      slip = blocked.length ? 99 : Math.max(0, ...q.map((x) => x.impactPct ?? 0));
+      slipSource = "quoted";
+      quoteText = `Quoted on Uniswap v3, Robinhood Chain mainnet, at a ${Math.round(quoteNav).toLocaleString("en-US")} USD vault: ` +
+        q.map((x) => `${x.side} ${x.sym} ${x.impactPct === null ? `not tradable (${x.note})` : `${x.impactPct > 0 ? "-" : "+"}${Math.abs(x.impactPct)}% vs Chainlink`}`).join("; ") +
+        `. Worst leg ${blocked.length ? "can't be filled on chain" : `${slip}%`}.`;
+    } catch (e) {
+      quoteText = `Couldn't fetch on-chain quotes (${(e as Error).message.slice(0, 80)}); using the assumed ${slip}%.`;
+    }
+  } else if (quoteLegsIn.length) quoteText = `Expected fill vs oracle ${slipSource} at ${slip}%.`;
+  if (quoteText) step("Measurer", quoteText);
+
   const w = await warden(vault, proposal, { expectedSlippagePct: slip, staleFeeds });
   step("Warden", w.text);
 
@@ -58,6 +82,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
     { clerk: "Almanac", role: "Macro", text: macroText },
     { clerk: "Measurer", role: "Quant", text: quantText },
     { clerk: "Steward", role: "Portfolio Manager", text: stewardText },
+    ...(quoteText ? [{ clerk: "Measurer", role: "Quant", text: quoteText }] : []),
     { clerk: "Warden", role: "Risk", text: w.text },
   ];
   if (w.review.verdict === "hold" || (!Object.keys(proposal.sells).length && !Object.keys(proposal.buys).length))

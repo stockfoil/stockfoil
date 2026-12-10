@@ -16,7 +16,7 @@ export function createServer(opts: { chain?: ChainConfig | null; sim?: SimVault 
   const chain = opts.chain === undefined ? chainConfigFromEnv() : opts.chain;
   const sim = opts.sim ?? new SimVault(process.env.STOCKFOIL_STATE_FILE);
   const source = chain ? `chain ${chain.chainId}, vault ${chain.vault}` : "simulation (no vault configured; numbers are scripted)";
-  const server = new McpServer({ name: "stockfoil", version: "0.1.0" }, {
+  const server = new McpServer({ name: "stockfoil", version: "0.1.1" }, {
     instructions: "Stockfoil Index is an index vault on Robinhood Chain run by four agents (Almanac/Macro, Measurer/Quant, Steward/Portfolio Manager, Warden/Risk). Every result says its source; 'simulation' means scripted numbers, not chain data. No tool can sign or send a transaction: deposit_to_vault returns unsigned transactions for the user's own wallet.",
   });
 

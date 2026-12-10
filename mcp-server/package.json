@@ -1,6 +1,6 @@
 {
   "name": "stockfoil-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for Stockfoil Index: read the basket, simulate a personal sub-index, run the clerks' review, build unsigned deposits.",
   "type": "module",
   "bin": {
@@ -45,5 +45,13 @@
   ],
   "homepage": "https://stockfoil.org",
   "author": "Stockfoil (https://stockfoil.org)",
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stockfoil/stockfoil.git",
+    "directory": "mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/stockfoil/stockfoil/issues"
+  }
 }

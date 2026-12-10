@@ -11,6 +11,8 @@ import { fixturePrices, indicators, rsi, suspectPrints } from "../src/sources/pr
 import { fetchFred } from "../src/sources/fred.js";
 import { MacroReport } from "../src/clerks/almanac.js";
 
+process.env.STOCKFOIL_LIVE_QUOTES = "0"; // tests never touch the network; the quote test below injects its own quoter
+
 // A stand-in for Claude: returns canned answers per clerk, validated against the same schemas.
 function fakeLlm(answers: Record<string, unknown[]>): Llm & { calls: Record<string, number> } {
   const calls: Record<string, number> = {};
@@ -39,7 +41,7 @@ test("a risk-off cycle: the Steward asks for 7%, the Warden trims to the 5% budg
     const llm = fakeLlm({ Almanac: [macro], Measurer: [quant], Steward: [{ sells: [{ sym: "NVDA", pct: 4 }, { sym: "TSLA", pct: 2 }, { sym: "META", pct: 1 }], buys: [{ sym: "BILL", pct: 5.5 }, { sym: "USDG", pct: 1.5 }], case: "Rotate out of rate-sensitive names." }] });
     const steps: string[] = [];
     const out = await runCycle(llm, v, { label: "test: risk-off", apply: true, macro: null, prices: fixturePrices(), onStep: (w) => steps.push(w) });
-    assert.deepEqual(steps, ["Almanac", "Measurer", "Steward", "Warden"]);
+    assert.deepEqual(steps, ["Almanac", "Measurer", "Steward", "Measurer", "Warden"]); // the second Measurer line reports the fill quotes
     assert.equal(out.decision.verdict, "trim");
     assert.equal(out.decision.turnoverPct, 5);
     assert.equal(out.decision.registryId, 0);
@@ -133,4 +135,17 @@ test("a one-day spike that snaps back is flagged as a suspect print and left out
   const dirty = indicators({ source: "t", isMarketData: false, bars: { NVDA: bars } });
   assert.deepEqual(dirty.perAsset[0].suspectPrints, [bars[30].t]);
   assert.ok(Math.abs(dirty.perAsset[0].vol20Pct - clean.perAsset[0].vol20Pct) < 5, "the bad print doesn't inflate volatility");
+});
+
+test("live quotes set the slippage the Warden checks; a leg with no pool holds the cycle", async () => {
+  const { v } = await vault();
+  try {
+    const llm = fakeLlm({ Almanac: [macro], Measurer: [quant], Steward: [{ sells: [{ sym: "JPM", pct: 1 }], buys: [{ sym: "MSFT", pct: 1 }], case: "rotate" }] });
+    const quote = async (legs: { sym: string; side: "buy" | "sell"; usd: number }[]) =>
+      legs.map((l) => ({ ...l, impactPct: l.sym === "JPM" ? null : 0.6, note: l.sym === "JPM" ? "no live pool" : undefined }));
+    const out = await runCycle(llm, v, { label: "test: quotes", macro: null, prices: fixturePrices(), quote });
+    assert.equal(out.decision.verdict, "hold");
+    assert.equal(out.decision.checks.slippage.status, "fail");
+    assert.match(out.decision.transcript.find((m: { clerk: string; text: string }) => m.text.startsWith("Quoted")).text, /JPM not tradable/);
+  } finally { await v.close(); }
 });
