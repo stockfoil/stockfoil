@@ -52,11 +52,14 @@ export class SimVault {
   newDay() { this.day++; this.usedTurnoverPct = 0; this.save(); }
 
   /** Re-run the Warden's review here (never trust a caller's verdict), log the cycle, and apply it if asked. */
-  commit(input: { scenario: string; transcript: Message[]; proposal: Proposal; expectedSlippagePct: number; staleFeed?: string; macro?: { score: number; label: string }; apply: boolean }): Decision {
-    const r = review(this.holdings, input.proposal, { usedTurnoverPct: this.usedTurnoverPct, expectedSlippagePct: input.expectedSlippagePct, staleFeed: input.staleFeed });
+  /** `onChain` reviews against the real vault instead of the simulated one; such cycles are logged, never applied here. */
+  commit(input: { scenario: string; transcript: Message[]; proposal: Proposal; expectedSlippagePct: number; staleFeed?: string; macro?: { score: number; label: string }; apply: boolean; onChain?: { holdings: Holding[]; usedTurnoverPct: number; navUsd: number } }): Decision {
+    const oc = input.onChain;
+    if (oc) input = { ...input, apply: false };
+    const r = review(oc ? oc.holdings : this.holdings, input.proposal, { usedTurnoverPct: oc ? oc.usedTurnoverPct : this.usedTurnoverPct, expectedSlippagePct: input.expectedSlippagePct, staleFeed: input.staleFeed });
     const transcript = [...input.transcript];
     const legs = (o: Record<string, number>) => Object.entries(o).map(([k, v]) => `${k} ${v}%`).join(", ") || "none";
-    const before = this.navUsd;
+    const before = oc ? oc.navUsd : this.navUsd;
     let after = before, registryId: number | null = null, applied = false;
     if (r.verdict !== "hold") {
       const traded = r.soldPct > 0 ? r.turnoverPct : Object.values(r.final.buys).reduce((a, b) => a + b, 0);

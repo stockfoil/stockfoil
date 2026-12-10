@@ -163,3 +163,16 @@ test("a new day resets the turnover budget before the Steward reads it, and the 
     assert.match(prompts[1], /Not tradable: .*BRK\.B \(not tokenized/);
   } finally { await v.close(); }
 });
+
+test("a leg the pools can't fill within the limit is dropped; the rest of the proposal still goes ahead", async () => {
+  const { v } = await vault();
+  try {
+    const llm = fakeLlm({ Almanac: [macro], Measurer: [quant], Steward: [{ sells: [{ sym: "USDG", pct: 3 }], buys: [{ sym: "AMZN", pct: 1 }, { sym: "BILL", pct: 2 }], case: "deploy cash" }] });
+    const quote = async (legs: { sym: string; side: "buy" | "sell"; usd: number }[]) =>
+      legs.map((l) => ({ ...l, impactPct: l.sym === "AMZN" ? 0.63 : l.sym === "USDG" ? 0 : 0.15 }));
+    const out = await runCycle(llm, v, { label: "test: drop a leg", macro: null, prices: fixturePrices(), quote });
+    assert.notEqual(out.decision.verdict, "hold");
+    assert.deepEqual(out.decision.finalTrades.buys, { BILL: 2 });
+    assert.match(out.decision.transcript.find((m: { text: string }) => m.text.startsWith("Quoted")).text, /Dropped the AMZN buy/);
+  } finally { await v.close(); }
+});

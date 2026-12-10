@@ -50,7 +50,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
 
   const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds, tradable: tradability() });
   usage.Steward = s.usage;
-  const proposal = { sells: toRecord(s.data.sells), buys: toRecord(s.data.buys) };
+  let proposal = { sells: toRecord(s.data.sells), buys: toRecord(s.data.buys) };
   const legs = (r: Record<string, number>) => Object.entries(r).map(([k, v]) => `${k} ${v}%`).join(", ") || "none";
   const stewardText = `${s.data.case} Sells: ${legs(proposal.sells)}. Buys: ${legs(proposal.buys)}.${s.repaired ? " (corrected once before review)" : ""}`;
   step("Steward", stewardText);
@@ -64,12 +64,27 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   if (quoteLegsIn.length && useLive) {
     try {
       const q: LegQuote[] = await (o.quote ?? quoteLegs)(quoteLegsIn);
-      const blocked = q.filter((x) => x.impactPct === null);
-      slip = blocked.length ? 99 : Math.max(0, ...q.map((x) => x.impactPct ?? 0));
+      const limit = Number(process.env.STOCKFOIL_SLIPPAGE_LIMIT ?? 0.5);
+      const bad = (x: LegQuote) => x.sym !== "USDG" && (x.impactPct === null || x.impactPct > limit);
+      const dropped = q.filter(bad), kept = q.filter((x) => !bad(x) && x.sym !== "USDG");
       slipSource = "quoted";
       quoteText = `Quoted on Uniswap v3, Robinhood Chain mainnet, at a ${Math.round(quoteNav).toLocaleString("en-US")} USD vault: ` +
-        q.map((x) => `${x.side} ${x.sym} ${x.impactPct === null ? `not tradable (${x.note})` : `${x.impactPct > 0 ? "-" : "+"}${Math.abs(x.impactPct)}% vs Chainlink`}`).join("; ") +
-        `. Worst leg ${blocked.length ? "can't be filled on chain" : `${slip}%`}.`;
+        q.map((x) => `${x.side} ${x.sym} ${x.impactPct === null ? `not tradable (${x.note})` : `${x.impactPct > 0 ? "-" : "+"}${Math.abs(x.impactPct)}% vs Chainlink`}`).join("; ") + ".";
+      if (dropped.length && kept.length) {
+        // drop only the legs the pools can't fill within the limit; the rest still goes to the Warden
+        const sells = { ...proposal.sells }, buys = { ...proposal.buys };
+        for (const x of dropped) {
+          if (x.side === "buy") { delete buys[x.sym]; if (sells.USDG) sells.USDG = Math.max(0, Math.round((sells.USDG - proposal.buys[x.sym]) * 100) / 100); }
+          else { delete sells[x.sym]; if (buys.USDG) buys.USDG = Math.max(0, Math.round((buys.USDG - proposal.sells[x.sym]) * 100) / 100); }
+        }
+        for (const r of [sells, buys]) for (const k of Object.keys(r)) if (!r[k]) delete r[k];
+        proposal = { sells, buys };
+        slip = Math.max(0, ...kept.map((x) => x.impactPct ?? 0));
+        quoteText += ` Dropped ${dropped.map((x) => `the ${x.sym} ${x.side}`).join(", ")} (over the ${limit}% limit or no pool); the rest goes ahead. Worst remaining leg ${slip}%.`;
+      } else {
+        slip = dropped.some((x) => x.impactPct === null) ? 99 : Math.max(0, ...q.map((x) => x.impactPct ?? 0));
+        quoteText += ` Worst leg ${slip === 99 ? "can't be filled on chain" : `${slip}%`}.`;
+      }
     } catch (e) {
       quoteText = `Couldn't fetch on-chain quotes (${(e as Error).message.slice(0, 80)}); using the assumed ${slip}%.`;
     }

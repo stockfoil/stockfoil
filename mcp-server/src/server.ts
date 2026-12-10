@@ -7,7 +7,7 @@ import { ASSETS, HARD_CEILINGS, LIMITS, SCENARIOS, SECTORS } from "./data.js";
 import { review } from "./guardrails.js";
 import { SimVault } from "./sim.js";
 import { buildSubIndex, SpecError } from "./subindex.js";
-import { buildDeposit, chainConfigFromEnv, readComposition, readDecisions, type ChainConfig } from "./chain.js";
+import { buildDeposit, chainConfigFromEnv, chainHoldings, readComposition, readDecisions, type ChainConfig } from "./chain.js";
 
 const json = (data: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] });
 const fail = (message: string) => ({ isError: true, content: [{ type: "text" as const, text: message }] });
@@ -115,7 +115,13 @@ export function createServer(opts: { chain?: ChainConfig | null; sim?: SimVault 
   }, async ({ proposal, expectedSlippagePct, staleFeeds }) => {
     const bad = badTicker(proposal);
     if (bad) return fail(`Unknown ticker ${bad}. Basket: ${[...known].join(", ")}`);
-    return json({ source: "simulation", usedTurnoverTodayPct: sim.usedTurnoverPct, ...review(sim.holdings, proposal, { usedTurnoverPct: sim.usedTurnoverPct, expectedSlippagePct, staleFeed: staleFeeds[0] }) });
+    try {
+      if (chain) {
+        const oc = await chainHoldings(chain);
+        return json({ source, usedTurnoverTodayPct: oc.usedTurnoverPct, ...review(oc.holdings, proposal, { usedTurnoverPct: oc.usedTurnoverPct, expectedSlippagePct, staleFeed: staleFeeds[0] }) });
+      }
+      return json({ source: "simulation", usedTurnoverTodayPct: sim.usedTurnoverPct, ...review(sim.holdings, proposal, { usedTurnoverPct: sim.usedTurnoverPct, expectedSlippagePct, staleFeed: staleFeeds[0] }) });
+    } catch (e) { return fail((e as Error).message); }
   });
 
   server.registerTool("advance_day", {
@@ -146,9 +152,12 @@ export function createServer(opts: { chain?: ChainConfig | null; sim?: SimVault 
     if (chain && a.apply) return fail("A vault is configured: applying would mean signing a real rebalance, which this server never does. Record with apply=false.");
     const bad = badTicker(a.proposal);
     if (bad) return fail(`Unknown ticker ${bad}.`);
-    if (a.startNewDay) sim.newDay();
-    const d = sim.commit({ scenario: a.scenario, transcript: a.transcript, proposal: a.proposal, expectedSlippagePct: a.expectedSlippagePct, staleFeed: a.staleFeeds[0], macro: a.macro, apply: a.apply });
-    return json({ source: "simulation", ...d, review: undefined, checks: d.review.checks, finalTrades: d.review.final, usedTurnoverTodayPct: sim.usedTurnoverPct });
+    if (a.startNewDay && !chain) sim.newDay();
+    try {
+      const onChain = chain ? await chainHoldings(chain) : undefined;
+      const d = sim.commit({ scenario: a.scenario, transcript: a.transcript, proposal: a.proposal, expectedSlippagePct: a.expectedSlippagePct, staleFeed: a.staleFeeds[0], macro: a.macro, apply: a.apply, onChain });
+      return json({ source: chain ? source : "simulation", ...d, review: undefined, checks: d.review.checks, finalTrades: d.review.final, usedTurnoverTodayPct: onChain ? onChain.usedTurnoverPct : sim.usedTurnoverPct });
+    } catch (e) { return fail((e as Error).message); }
   });
 
   // ---------------------------------------------------------------- resources

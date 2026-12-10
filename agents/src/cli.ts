@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // npm run cycle -- --label "CPI day" --context "Core CPI 3.4% vs 3.1% expected" [--apply] [--new-day]
+// On a real vault (STOCKFOIL_RPC_URL, STOCKFOIL_VAULT, STOCKFOIL_CHAIN_ID set) the clerks read and review the real
+// holdings; add --plan to size, quote and simulate the rebalance from the executor, --execute to also send it.
 import { parseArgs } from "node:util";
 import { mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,6 +10,7 @@ import { ClaudeLlm, MODEL } from "./llm.js";
 import { connectVault } from "./mcp.js";
 import { runCycle } from "./pipeline.js";
 import { writePublicLog } from "./publish.js";
+import { execConfigFromEnv, executeRebalance, loadExecutor, planRebalance } from "./execute.js";
 
 const { values: a } = parseArgs({ options: {
   label: { type: "string", default: "scheduled cycle" },
@@ -17,6 +20,8 @@ const { values: a } = parseArgs({ options: {
   slippage: { type: "string" },
   "publish-to": { type: "string" },
   "publish-only": { type: "boolean", default: false },
+  plan: { type: "boolean", default: false },
+  execute: { type: "boolean", default: false },
 } });
 
 // keys live in agents/.env (git-ignored); variables already set in the shell win
@@ -39,12 +44,15 @@ if (a["publish-only"]) {
   console.log(`wrote ${n} cycles to ${a["publish-to"] ?? `${stateDir}/public-cycles.json`}`);
   process.exit(0);
 }
+const exec = execConfigFromEnv();
+if ((a.plan || a.execute) && !exec) { console.error("--plan/--execute need STOCKFOIL_RPC_URL and STOCKFOIL_VAULT (and STOCKFOIL_CHAIN_ID)."); process.exit(1); }
+if (exec && a.apply) { console.error("--apply is for the simulation; on a real vault use --plan, then --execute."); process.exit(1); }
 const vault = await connectVault({ env: { STOCKFOIL_STATE_FILE: stateFile } });
 const t0 = Date.now();
-console.log(`Stockfoil Index cycle · ${MODEL} · ${a.apply ? "apply to simulation" : "dry run"}\n`);
+console.log(`Stockfoil Index cycle · ${MODEL} · ${exec ? `vault ${exec.vault} on chain ${exec.chainId}${a.execute ? " · EXECUTE" : a.plan ? " · plan + simulate" : " · review only"}` : a.apply ? "apply to simulation" : "dry run"}\n`);
 try {
   const out = await runCycle(new ClaudeLlm(), vault, {
-    label: a.label!, context: a.context, apply: a.apply, startNewDay: a["new-day"],
+    label: a.label!, context: a.context, apply: a.apply, startNewDay: a["new-day"] && !exec, // on chain, days follow the chain's clock
     expectedSlippagePct: a.slippage ? Number(a.slippage) : undefined,
     onStep: (who, text) => console.log(`■ ${who}\n  ${text}\n`),
   });
@@ -54,6 +62,23 @@ try {
   console.log(`  sources: macro ${out.sources.macro}; prices ${out.sources.prices}`);
   const tok = Object.entries(out.usage).map(([k, u]) => `${k} ${u.input}/${u.output}`).join(", ");
   console.log(`  tokens in/out: ${tok} · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  if (exec && (a.plan || a.execute)) {
+    const final = d.finalTrades as { sells: Record<string, number>; buys: Record<string, number> };
+    if (d.verdict === "hold" || !Object.keys({ ...final.sells, ...final.buys }).filter((k) => k !== "USDG").length) {
+      console.log("\n■ On chain: nothing to do (held or no trades).");
+    } else {
+      const plan = await planRebalance(exec, final);
+      console.log(`\n■ On chain plan · NAV ${plan.navUsd.toLocaleString("en-US")} USD`);
+      for (const l of plan.legs) console.log(`  ${l.side} ${l.sym} ${l.usd.toFixed(2)} USD: in ${l.amountIn}, quoted out ${l.quotedOut}, minOut ${l.minOut} (pool fee ${l.fee / 10_000}%)`);
+      if (plan.skipped.length) console.log(`  skipped: ${plan.skipped.join("; ")}`);
+      console.log(`  targets (bps): ${plan.targets.join(", ")}`);
+      const account = loadExecutor();
+      const r = await executeRebalance(exec, plan, d.rationaleHash, { account, send: a.execute });
+      if (r.error) { console.log(`  not sent: ${r.error}`); process.exitCode = 1; }
+      else if (!r.sent) console.log(`  simulation passed (gas ~${r.gasEstimate}). Run again with --execute to send.`);
+      else console.log(`  SENT ${r.txHash} · decision #${r.decisionId} · NAV ${r.navBeforeUsd} -> ${r.navAfterUsd}`);
+    }
+  }
   if (a["publish-to"]) console.log(`  published ${writePublicLog(stateFile, a["publish-to"])} cycles to ${a["publish-to"]}`);
 } catch (e) {
   if (e instanceof Anthropic.AuthenticationError) console.error("No valid Anthropic credentials. Run `ant auth login` or set ANTHROPIC_API_KEY.");

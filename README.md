@@ -82,6 +82,19 @@ Static. Serve `frontend/` with any static server. The scenarios in the counting 
 - **The clerks** quote every leg on Uniswap QuoterV2 (mainnet, read-only) against Chainlink; a leg with no pool or feed holds the cycle.
 - Mainnet: deployed, see below. `script/DeployMainnet.s.sol` hands ownership to a 48 h TimelockController.
 
+### Running the clerks on the real vault
+
+```
+cd agents
+export STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_CHAIN_ID=4663 STOCKFOIL_VAULT=0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265
+npm run cycle -- --label "daily" --plan      # read and review the real holdings, size and quote every leg, simulate rebalance() from the executor
+npm run cycle -- --label "daily" --execute   # same, then send it with the executor key
+```
+
+- The executor key is read from `~/.stockfoil-mainnet/executor.key` (or `STOCKFOIL_EXECUTOR_KEY_FILE`), outside the repo. It can only call `rebalance()`; it needs a little ETH for gas.
+- Every leg is quoted on Uniswap QuoterV2; a leg worse than 0.5% against Chainlink (or with no pool) is dropped, the rest goes ahead. `minOut` is the quote minus 0.3%, and the vault separately enforces oracle minus 0.5%.
+- Nothing is sent if the simulation reverts; the contract's error is printed instead. Tested end to end on a mainnet fork (`agents/test/execute.test.ts`).
+
 ## Mainnet deployment (Robinhood Chain, 4663)
 
 Deployed with `script/DeployMainnet.s.sol`. Source verified on [Sourcify](https://sourcify.dev) (exact match).

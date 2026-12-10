@@ -1,5 +1,6 @@
 // Read-only access to a deployed Stockfoil Index, and unsigned transaction building.
 // Configure with STOCKFOIL_RPC_URL, STOCKFOIL_CHAIN_ID, STOCKFOIL_VAULT. Nothing here holds or asks for a key.
+import { ASSETS, type Holding } from "./data.js";
 import { createPublicClient, defineChain, encodeFunctionData, formatUnits, getAddress, http, isAddress, parseAbi, parseUnits, type Address } from "viem";
 
 export const VAULT_ABI = parseAbi([
@@ -54,8 +55,24 @@ export async function readComposition(cfg: ChainConfig) {
     navUsd: nav,
     supply: Number(formatUnits(supply, sdec)),
     usedTurnoverPct: Number(used) / 100,
-    holdings: tokens.map((t, i) => ({ sym: syms[i], token: t, valueUsd: Number(formatUnits(vals[i], 18)), weightPct: total > 0n ? Number((vals[i] * 10_000n) / total) / 100 : 0 })),
+    holdings: tokens.map((t, i) => {
+      const sym = ALIAS[syms[i]] ?? syms[i];
+      return { sym, ...(sym !== syms[i] ? { ticker: syms[i] } : {}), token: t, valueUsd: Number(formatUnits(vals[i], 18)), weightPct: total > 0n ? Number((vals[i] * 10_000n) / total) / 100 : 0 };
+    }),
   };
+}
+
+// The clerks call the T-bill sleeve BILL; on Robinhood Chain it is the SGOV token.
+const ALIAS: Record<string, string> = { SGOV: "BILL" };
+
+/** The vault's real holdings in the shape the Warden's review uses (weights in % of NAV). */
+export async function chainHoldings(cfg: ChainConfig): Promise<{ holdings: Holding[]; usedTurnoverPct: number; navUsd: number }> {
+  const c = await readComposition(cfg);
+  const holdings = c.holdings.map((h) => {
+    const meta = ASSETS.find((a) => a.sym === h.sym) ?? { sym: h.sym, name: h.sym, kind: "stock" as const, sector: "other" };
+    return { ...meta, w: h.weightPct };
+  });
+  return { holdings, usedTurnoverPct: c.usedTurnoverPct, navUsd: c.navUsd };
 }
 
 export async function readDecisions(cfg: ChainConfig, limit: number) {
