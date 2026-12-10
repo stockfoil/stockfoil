@@ -16,7 +16,8 @@ Rules for your proposal:
 - Total sells must equal total buys (USDG counts as a buy when you raise cash, and as a sell when you spend it).
 - Only use tickers that are in the holdings. Never sell more of an asset than the vault holds.
 - Respect the turnover already used today. If nothing is worth doing, return empty sells and buys and say why.
-- Prefer small, explainable moves. A stale price for any listed asset means the vault can't trade at all today: propose nothing.`;
+- Prefer small, explainable moves. A stale price for any listed asset means the vault can't trade at all today: propose nothing.
+- Only buy or sell assets that are tradable on chain (listed in the message). Others can't be filled; leave them as they are.`;
 
 export function toRecord(xs: { sym: string; pct: number }[]) {
   const o: Record<string, number> = {};
@@ -36,12 +37,13 @@ export function validate(p: ProposalOut, holdings: { sym: string; weightPct: num
   return errs;
 }
 
-export async function steward(llm: Llm, input: { composition: unknown; usedTurnoverPct: number; macro: MacroReport; quant: QuantReport; staleFeeds: string[] }) {
+export async function steward(llm: Llm, input: { composition: unknown; usedTurnoverPct: number; macro: MacroReport; quant: QuantReport; staleFeeds: string[]; tradable?: { ok: string[]; not: string[] } }) {
   const holdings = (input.composition as { holdings: { sym: string; weightPct: number }[] }).holdings;
   const base = [
     `Holdings now:\n${JSON.stringify(holdings, null, 2)}`,
     `Turnover already used today: ${input.usedTurnoverPct}% of 5%.`,
     `Stale feeds: ${input.staleFeeds.length ? input.staleFeeds.join(", ") : "none"}.`,
+    input.tradable ? `Tradable on chain now: ${input.tradable.ok.join(", ")}. Not tradable: ${input.tradable.not.join(", ")}.` : "",
     `Almanac's report:\n${JSON.stringify(input.macro, null, 2)}`,
     `Measurer's report:\n${JSON.stringify(input.quant, null, 2)}`,
   ].join("\n\n");

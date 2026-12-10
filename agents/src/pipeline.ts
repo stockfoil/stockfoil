@@ -8,7 +8,7 @@ import { almanac } from "./clerks/almanac.js";
 import { measurer } from "./clerks/measurer.js";
 import { steward, toRecord } from "./clerks/steward.js";
 import { warden } from "./clerks/warden.js";
-import { quoteLegs, type LegQuote } from "./sources/quotes.js";
+import { quoteLegs, tradability, type LegQuote } from "./sources/quotes.js";
 
 export interface CycleOptions {
   label: string; // what prompted this cycle
@@ -32,6 +32,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
 
   // a data source failing must not kill the cycle: note it, carry on without it, and say so in the transcript
   const notes: string[] = [];
+  if (o.startNewDay) await vault.call("advance_day"); // before the Steward reads today's turnover
   const [macroData, prices, composition] = await Promise.all([
     o.macro !== undefined ? o.macro : fetchFred().catch((e: Error) => { notes.push(`FRED unavailable (${e.message}); the Almanac works without macro data.`); return null; }),
     o.prices ?? fetchPolygon().catch((e: Error) => { notes.push(`Massive unavailable (${e.message}); using the synthetic fixture.`); return null; }).then((p) => p ?? fixturePrices()),
@@ -47,7 +48,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   const quantText = `${notes.length ? notes.join(" ") + " " : ""}${q.data.read} Average 60-day correlation ${ind.avgCorrelation60d}. Prices: ${ind.source}.`;
   step("Almanac", macroText); step("Measurer", quantText);
 
-  const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds });
+  const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds, tradable: tradability() });
   usage.Steward = s.usage;
   const proposal = { sells: toRecord(s.data.sells), buys: toRecord(s.data.buys) };
   const legs = (r: Record<string, number>) => Object.entries(r).map(([k, v]) => `${k} ${v}%`).join(", ") || "none";
@@ -91,7 +92,7 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
 
   const decision = await vault.call("record_cycle", {
     scenario: o.label, transcript, proposal, expectedSlippagePct: slip, staleFeeds,
-    macro: { score: m.data.riskScore, label: m.data.label }, apply: !!o.apply, startNewDay: !!o.startNewDay,
+    macro: { score: m.data.riskScore, label: m.data.label }, apply: !!o.apply, startNewDay: false,
   });
   return { decision, model: MODEL, usage, notes, sources: { macro: macroData?.source ?? "none", prices: ind.source, isMarketData: ind.isMarketData } };
 }

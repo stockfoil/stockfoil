@@ -20,10 +20,10 @@ async function connect(sim?: SimVault) {
   return { client, call };
 }
 
-test("lists the seven tools and four resources", async () => {
+test("lists the eight tools and four resources", async () => {
   const { client } = await connect();
   const tools = (await client.listTools()).tools.map((t) => t.name).sort();
-  assert.deepEqual(tools, ["deposit_to_vault", "get_agent_debate_logs", "get_index_composition", "record_cycle", "review_proposal", "simulate_custom_subindex", "trigger_rebalance_evaluation"]);
+  assert.deepEqual(tools, ["advance_day", "deposit_to_vault", "get_agent_debate_logs", "get_index_composition", "record_cycle", "review_proposal", "simulate_custom_subindex", "trigger_rebalance_evaluation"].concat());
   const res = (await client.listResources()).resources.map((r) => r.uri).sort();
   assert.deepEqual(res, ["stockfoil://limits", "stockfoil://macro-risk", "stockfoil://nav", "stockfoil://weights"]);
 });

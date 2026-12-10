@@ -61,3 +61,14 @@ export async function quoteLegs(legs: { sym: string; side: "buy" | "sell"; usd: 
     return { ...l, fee, impactPct: Math.round((1 - Number(formatUnits(out, 6)) / l.usd) * 10_000) / 100 };
   }));
 }
+
+/** What can actually trade on Robinhood Chain today: a token, a Chainlink feed (so the vault can value it) and a pool. */
+export function tradability() {
+  const ok: string[] = [], not: string[] = [];
+  for (const sym of ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "BRK.B", "TSLA", "JPM", "BILL"]) {
+    const m = MARKETS[sym];
+    if (m?.feed) ok.push(sym === "BILL" ? "BILL (SGOV)" : sym);
+    else not.push(`${sym} (${!m ? "not tokenized on Robinhood Chain" : "no Chainlink feed"})`);
+  }
+  return { ok, not };
+}

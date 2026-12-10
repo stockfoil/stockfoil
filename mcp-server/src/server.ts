@@ -118,6 +118,16 @@ export function createServer(opts: { chain?: ChainConfig | null; sim?: SimVault 
     return json({ source: "simulation", usedTurnoverTodayPct: sim.usedTurnoverPct, ...review(sim.holdings, proposal, { usedTurnoverPct: sim.usedTurnoverPct, expectedSlippagePct, staleFeed: staleFeeds[0] }) });
   });
 
+  server.registerTool("advance_day", {
+    title: "Start a new simulated day",
+    description: "Advance the simulated vault to the next UTC day, which resets the 5% daily turnover budget. Simulation only.",
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  }, async () => {
+    if (chain) return fail("A vault is configured: days follow the chain's clock, not this server.");
+    sim.newDay();
+    return json({ source: "simulation", day: sim.day, usedTurnoverPct: sim.usedTurnoverPct });
+  });
+
   server.registerTool("record_cycle", {
     title: "Record a clerks' cycle",
     description: "Store one cycle (transcript + proposal) in the decision log. The server re-runs the Warden's review itself; the caller's verdict is never trusted. With apply=true and a non-hold verdict the simulated vault is updated. Never sends anything on chain.",

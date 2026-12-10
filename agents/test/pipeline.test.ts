@@ -149,3 +149,17 @@ test("live quotes set the slippage the Warden checks; a leg with no pool holds t
     assert.match(out.decision.transcript.find((m: { clerk: string; text: string }) => m.text.startsWith("Quoted")).text, /JPM not tradable/);
   } finally { await v.close(); }
 });
+
+test("a new day resets the turnover budget before the Steward reads it, and the Steward is told what can trade", async () => {
+  const { v } = await vault();
+  try {
+    const prompts: string[] = [];
+    const base = fakeLlm({ Almanac: [macro], Measurer: [quant], Steward: [{ sells: [{ sym: "NVDA", pct: 6 }], buys: [{ sym: "BILL", pct: 6 }], case: "rotate" }] });
+    const llm: Llm = { ask: async (r) => { if (r.clerk === "Steward") prompts.push(r.user); return base.ask(r); } };
+    await runCycle(llm, v, { label: "day 1", apply: true, macro: null, prices: fixturePrices() });
+    await runCycle(llm, v, { label: "day 2", apply: true, startNewDay: true, macro: null, prices: fixturePrices() });
+    assert.match(prompts[0], /Turnover already used today: 0% of 5%/);
+    assert.match(prompts[1], /Turnover already used today: 0% of 5%/);
+    assert.match(prompts[1], /Not tradable: .*BRK\.B \(not tokenized/);
+  } finally { await v.close(); }
+});
