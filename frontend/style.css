@@ -331,3 +331,5 @@ img.mark { width: 30px; height: 30px; }
 #chain .src { max-width: 72ch; line-height: 1.5; }
 .addr { font: 400 13px var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .addr:hover { text-decoration-thickness: 2px; }
+#mainnet { margin-bottom: 20px; }
+#mainnet .src { max-width: 72ch; line-height: 1.5; }

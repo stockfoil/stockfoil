@@ -23,7 +23,7 @@ import {ConfigureMainnet} from "./ConfigureMainnet.s.sol";
 ///
 /// Sign from your own wallet, never paste a key into a file:
 ///   EXECUTOR=0x.. forge script script/DeployMainnet.s.sol --rpc-url https://rpc.mainnet.chain.robinhood.com \
-///     --interactive --broadcast        (or --ledger / --account <keystore>)
+///     --sender <your admin address> --interactive --broadcast --slow     (or --ledger / --account <keystore>)
 contract DeployMainnet is Script {
     address constant USDG = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
     address constant ROUTER = 0xCaf681a66D020601342297493863E78C959E5cb2;
@@ -34,6 +34,7 @@ contract DeployMainnet is Script {
     function run() external returns (Out memory o) {
         require(block.chainid == 4663, "Robinhood Chain mainnet only");
         address me = msg.sender;
+        require(me != 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38, "pass --sender <your admin address>");
         address executor = vm.envAddress("EXECUTOR");
         address guardian = vm.envOr("GUARDIAN", me);
         require(executor != me && executor != address(0), "EXECUTOR must be a separate key");

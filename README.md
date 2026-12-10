@@ -80,7 +80,24 @@ Static. Serve `frontend/` with any static server. The scenarios in the counting 
 - **No L2 sequencer uptime feed is published for Robinhood Chain**, so the controller runs with `SEQUENCER_FEED=0x0` and relies on the price-age limit.
 - **Testnet (46630):** no official USDG and no Chainlink feeds, so the testnet deployment uses `DEMO=true` (labelled no-value tokens, real vault rules).
 - **The clerks** quote every leg on Uniswap QuoterV2 (mainnet, read-only) against Chainlink; a leg with no pool or feed holds the cycle.
-- Mainnet: `script/DeployMainnet.s.sol` deploys everything and hands ownership to a 48 h TimelockController (tested on a mainnet fork).
+- Mainnet: deployed, see below. `script/DeployMainnet.s.sol` hands ownership to a 48 h TimelockController.
+
+## Mainnet deployment (Robinhood Chain, 4663)
+
+Deployed with `script/DeployMainnet.s.sol`. Source verified on [Sourcify](https://sourcify.dev) (exact match).
+
+| Contract | Address |
+|---|---|
+| IndexVault (sfIDX) | `0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265` |
+| GuardrailController | `0xf4Aa281595B2add4F65161d8e7794Daa4c3C84BF` |
+| DecisionRegistry | `0x0ed9182a93847b48Cee1C8E18da815Cc81Bb45d4` |
+| UniswapV3Adapter | `0x2C9FC69084fd2eE204B2F86251350ba49A6C6794` |
+| TimelockController (owner of all three, 48 h delay) | `0xc5d9947595A7D4875AfFe19Ce6841617C683621d` |
+
+- Base asset: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`. Basket: NVDA, MSFT, AAPL, AMZN, GOOGL, META, TSLA (15% cap each) and SGOV (25%), with their Chainlink feeds.
+- Executor (the clerks' hot key, rebalance only): `0xDd8BF7F1830Af596b267Cf10Fd7C4721863BFD3E`. Guardian (pause, halt cash exits): the admin wallet.
+- Launch caps 25,000 USDG total, 5,000 per address; 0.3% entry and exit fee kept by the vault.
+- Read it from the MCP server: `STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_VAULT=0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265 STOCKFOIL_CHAIN_ID=4663 npx -y stockfoil-mcp`
 
 ## Testnet deployment (Robinhood Chain testnet, 46630)
 
