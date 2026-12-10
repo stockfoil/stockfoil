@@ -72,3 +72,12 @@ The Warden is code, not a model, and the MCP server re-runs its checks on every 
 ## Frontend
 
 Static. Serve `frontend/` with any static server. The scenarios in the counting house are scripted and labelled "Simulation"; the "Live cycles" section shows the clerks' real log from `frontend/data/cycles.json`.
+
+## Robinhood Chain status
+
+- **Mainnet (4663), checked on a local fork, nothing broadcast:** `test/Fork.t.sol` runs the vault on real USDG, NVDA and SGOV tokens, real Chainlink feeds and real Uniswap v3 pools. `script/ConfigureMainnet.s.sol` lists NVDA, MSFT, AAPL, AMZN, GOOGL, META, TSLA and SGOV (the T-bill sleeve). Not listed: AVGO (no Chainlink feed), JPM (no feed, no live pool), BRK.B (not tokenized).
+  `FORK_RPC=https://rpc.mainnet.chain.robinhood.com forge test --match-path test/Fork.t.sol`
+- **No L2 sequencer uptime feed is published for Robinhood Chain**, so the controller runs with `SEQUENCER_FEED=0x0` and relies on the price-age limit.
+- **Testnet (46630):** no official USDG and no Chainlink feeds, so the testnet deployment uses `DEMO=true` (labelled no-value tokens, real vault rules).
+- **The clerks** quote every leg on Uniswap QuoterV2 (mainnet, read-only) against Chainlink; a leg with no pool or feed holds the cycle.
+- Mainnet deployment is not done: it needs an external audit first.
