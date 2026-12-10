@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<title>Stockfoil Index · Counting house</title>
+<meta name="description" content="Four agents propose, a contract decides. Watch each agent's workflow, the debate, and every guardrail check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Stockfoil Index, back to the front page">
+    <img class="mark" src="assets/logo-mark.svg" alt="" width="30" height="30">
+    <div>
+      <strong>Stockfoil Index</strong>
+      <span class="sub">the counting house</span>
+    </div>
+  </a>
+  <dl class="nav-stats">
+    <div><dt>NAV per sfIDX</dt><dd id="navPs">—</dd></div>
+    <div><dt>Vault NAV</dt><dd id="nav">—</dd></div>
+    <div><dt>Turnover · day <span id="dayNo">1</span></dt><dd><span id="turnTop">0.0</span>% of 5.0% <button class="link" id="nextDay" type="button">Next day</button></dd></div>
+  </dl>
+  <div class="env">
+    <a class="iconlink" href="https://github.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <a class="iconlink" href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
+    <span class="pill sim" title="Every number on this page comes from a scripted scenario. Nothing is read from a chain.">Simulation</span>
+    <span class="pill">Robinhood Chain · not deployed</span>
+  </div>
+</header>
+
+<main>
+  <!-- ======================== orchestration strip ======================== -->
+  <section class="desk" aria-labelledby="deskTitle">
+    <div class="desk-head">
+      <div>
+        <h1 id="deskTitle">The counting house</h1>
+        <p class="lede">Pick what the market just did and run a cycle. Watch each clerk work through its own workflow, hear them argue, and see what the Warden and the stick let through. Anything refused never reaches the chain.</p>
+      </div>
+      <div class="controls">
+        <label class="field">
+          <span>Scenario</span>
+          <select id="scenario"></select>
+        </label>
+        <label class="field narrow">
+          <span>Speed</span>
+          <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+        </label>
+        <button class="btn primary" id="runBtn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>
+          <span>Run cycle</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="blurb" id="scBlurb"></p>
+    <ol class="pipeline" id="pipeline" aria-label="Who speaks, in order"></ol>
+  </section>
+
+  <!-- ======================== workflow panel ======================== -->
+  <section class="wf" aria-labelledby="wfTitle">
+    <div class="tabs" role="tablist" id="agentTabs" aria-label="Agent workflows"></div>
+
+    <div class="wf-body">
+      <div class="canvas-wrap">
+        <div class="canvas-head">
+          <h2 id="wfTitle">Workflow</h2>
+          <p id="wfRole" class="muted"></p>
+          <div class="legend" aria-hidden="true">
+            <span><i class="k input"></i>source</span>
+            <span><i class="k step"></i>step</span>
+            <span><i class="k llm"></i>model</span>
+            <span><i class="k check"></i>check</span>
+            <span><i class="k chain"></i>on chain</span>
+          </div>
+        </div>
+        <div class="canvas" id="canvas" tabindex="0" aria-label="Workflow graph, scrolls sideways">
+          <svg class="edges" id="edges" aria-hidden="true"></svg>
+          <div class="nodes" id="nodes"></div>
+        </div>
+      </div>
+
+      <aside class="inspector" aria-live="polite">
+        <h3 id="insTitle">Select a node</h3>
+        <p id="insKind" class="muted">Click any step in the workflow to see what goes in and what comes out.</p>
+        <div id="insBody"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================== debate + guardrails ======================== -->
+  <div class="split">
+    <section class="debate" aria-labelledby="debTitle">
+      <header class="sec-head">
+        <h2 id="debTitle">The argument</h2>
+        <span class="muted" id="debMeta">No cycle run yet</span>
+      </header>
+      <ol class="transcript" id="transcript">
+        <li class="empty">Run a cycle to hear the clerks argue the trade. Every word here becomes part of the reasoning whose hash is notched into the record.</li>
+      </ol>
+    </section>
+
+    <section class="rails" aria-labelledby="railTitle">
+      <header class="sec-head">
+        <h2 id="railTitle">The basket, against its laws</h2>
+        <span class="muted">cap tick per row</span>
+      </header>
+      <ul class="weights" id="weights"></ul>
+    </section>
+  </div>
+
+  <!-- ======================== guardrail tester ======================== -->
+  <section class="tester" aria-labelledby="testTitle">
+    <header class="sec-head">
+      <div>
+        <h2 id="testTitle">Try to slip one past the stick</h2>
+        <p class="muted">Move the sliders as if you held the Steward's key. These are the same checks <code>IndexVault.rebalance()</code> runs, with the same limits.</p>
+      </div>
+      <button class="btn ghost" id="resetTest" type="button">Reset</button>
+    </header>
+    <div class="tester-grid">
+      <form class="sliders" id="sliders" onsubmit="return false"></form>
+      <ul class="verdicts" id="verdicts"></ul>
+    </div>
+    <div class="verdict-line" id="verdictLine"></div>
+  </section>
+
+  <!-- ======================== decision log ======================== -->
+  <section class="live" aria-labelledby="liveTitle" id="live">
+    <header class="sec-head">
+      <div>
+        <h2 id="liveTitle">Live cycles</h2>
+        <p class="src" id="liveSrc">Loading the clerks' real log…</p>
+      </div>
+      <span class="pill" id="liveCount">—</span>
+    </header>
+    <div class="live-grid">
+      <div>
+        <ol class="live-list" id="liveList"></ol>
+        <ol class="transcript" id="liveTranscript" style="margin-top:14px"></ol>
+      </div>
+      <aside class="live-side">
+        <h3>Vault after the last applied cycle</h3>
+        <p class="muted small" id="liveVault"></p>
+        <ul class="weights" id="liveWeights" style="margin-top:10px"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="log" aria-labelledby="logTitle">
+    <header class="sec-head">
+      <h2 id="logTitle">The notches</h2>
+      <span class="muted">Sent rebalances get a <code>DecisionRegistry</code> id; holds stay in the off-chain log</span>
+    </header>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Scenario</th><th scope="col">Outcome</th><th scope="col">Turnover</th><th scope="col">NAV before → after</th><th scope="col">Rationale hash</th></tr></thead>
+        <tbody id="logBody"><tr class="empty"><td colspan="6">Nothing recorded yet.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Simulated data. Stockfoil Index is a prototype, not a product offer, and nothing here is investment advice. Stock tokens on Robinhood Chain are not available in every country.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="live.js"></script>
+</body>
+</html>

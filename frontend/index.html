@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a0a0a">
+<title>Stockfoil Index</title>
+<meta name="description" content="An index vault on Robinhood Chain. Four AI clerks propose rebalances; the contract enforces the limits and notches every decision on chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="landing.css?v=10">
+</head>
+<body>
+<a class="skip" href="#engine">Skip to content</a>
+
+<!-- ================================================================ HERO -->
+<section class="hero" data-hero>
+  <div class="sky" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 1023px)" srcset="assets/clouds@mid.webp">
+      <img data-parallax src="assets/clouds.webp" srcset="assets/clouds.webp 1575w, assets/clouds@mid.webp 3400w, assets/clouds@retina.webp 4500w" sizes="112vw" alt="" fetchpriority="high">
+    </picture>
+    <div class="shade"></div>
+  </div>
+  <div class="hero-ascii" aria-hidden="true">
+    <div class="ascii-layer" data-ascii-field>
+      <canvas class="ascii-canvas" style="opacity:.8;mix-blend-mode:overlay"></canvas>
+      <canvas class="ascii-canvas" style="opacity:.8;mix-blend-mode:plus-lighter"></canvas>
+    </div>
+  </div>
+
+  <header class="nav">
+    <div class="pillbar">
+      <a href="#engine">Engine</a>
+      <a href="#clerks">Clerks</a>
+      <a href="#laws">Laws</a>
+    </div>
+    <a class="word" href="#top" aria-label="Stockfoil Index">
+      <img src="assets/logo-mark-white.svg" alt="" width="30" height="30">
+      <span>stockfoil</span>
+    </a>
+    <div class="navright">
+      <a class="iconbtn" href="https://github.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+      <a class="iconbtn" href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
+      <a class="btn white" href="app.html">Open the counting house</a>
+    </div>
+  </header>
+
+  <div class="hero-copy" id="top">
+    <p class="chip"><i class="dot"></i>FOUR CLERKS · ONE STICK · ROBINHOOD CHAIN</p>
+    <h1>An index fund<br>its agents can't break</h1>
+    <p class="lede">Four AI clerks argue over a basket of tokenized US stocks, T-bills and cash. The contract enforces every limit, and every rebalance it lets through is notched on chain for good.</p>
+    <div class="ctas">
+      <a class="btn white" href="app.html">Watch a cycle run</a>
+      <a class="btn glass" href="#laws">Read the laws <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+    </div>
+  </div>
+
+  <svg class="curve" id="heroCurve" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="marks" id="heroMarks" aria-hidden="true"></div>
+
+  <div class="quotes" aria-roledescription="carousel" aria-label="What the clerks said in a simulated cycle">
+    <div class="qtrack" id="qTrack"></div>
+    <div class="qctl">
+      <button type="button" id="qPrev" aria-label="Previous clerk"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" id="qPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+      <button type="button" id="qNext" aria-label="Next clerk"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div class="band" aria-label="The basket, simulated weights">
+  <span class="band-tag">BASKET · SIMULATED</span>
+  <div class="band-track" id="band"></div>
+</div>
+
+<!-- ================================================================ PLATE -->
+<div class="plate">
+  <section class="sec" id="engine">
+    <span class="tag">THE ENGINE</span>
+    <div class="intro">
+      <div>
+        <h2>The agents propose.<br>The contract decides.</h2>
+        <p>Models write the argument. Solidity enforces the limits. The key that trades can only call <code>rebalance()</code>, and the vault checks every limit again after the trades, on the real portfolio.</p>
+      </div>
+      <canvas class="ascii-orb" id="orb" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="grid3">
+      <article class="cell">
+        <svg class="ill" id="illKey" viewBox="0 0 420 300" aria-hidden="true"></svg>
+        <h3>Four clerks, one key</h3>
+        <p>Macro, Quant and Risk can read and argue. Only the Steward's key can trade, and only inside <code>rebalance()</code>.</p>
+      </article>
+      <article class="cell">
+        <svg class="ill" id="illOracle" viewBox="0 0 420 300" aria-hidden="true"></svg>
+        <h3>Every fill checked against the oracle</h3>
+        <p>The price floor comes from Chainlink, not from the model. A fill more than 1% worse rolls back the whole rebalance.</p>
+      </article>
+      <article class="cell">
+        <svg class="ill" id="illNotch" viewBox="0 0 420 300" aria-hidden="true"></svg>
+        <h3>Notched for good</h3>
+        <p>The hash of the clerks' reasoning, NAV before and after, and turnover are stored in the same transaction as the trades.</p>
+      </article>
+      <article class="cell wide">
+        <div class="wide-copy">
+          <h3 class="big">Rebalances. Never past a law.</h3>
+          <p>When the macro picture turns, the clerks rotate. When a move would break a cap or the daily budget, the Warden trims it. If something still slips through, the contract reverts it.</p>
+        </div>
+        <svg class="ill wide-ill" id="illWeight" viewBox="0 0 820 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================================================================ CLERKS -->
+  <section class="sec" id="clerks">
+    <h2 class="h2-wide">Four clerks at the table.</h2>
+    <div class="cards4" id="clerkCards"></div>
+  </section>
+
+  <!-- ================================================================ PINNED -->
+  <section class="sec pinned" id="why">
+    <span class="tag">ONE CYCLE</span>
+    <div class="pin-grid">
+      <div class="pin-text">
+        <h2>Why the contract has the last word</h2>
+        <p class="sub">A model can be persuaded, mistaken, or prompt-injected. A limit written into the vault can't. So the clerks' plan passes two gates: the Warden's review, then the vault's own checks on the finished portfolio.</p>
+        <ol class="steps" id="steps">
+          <li data-step="0"><button type="button"><b>The Steward proposes</b></button><p>Macro reads CPI, the Fed and filings. Quant reads prices and pool depth. The Steward turns both into target weights and writes the case for them.</p></li>
+          <li data-step="1"><button type="button"><b>The Warden trims</b></button><p>A proposal that breaks a cap, the daily turnover budget or the cash floor is cut down to fit, or held. The Warden can shrink a trade, never grow it.</p></li>
+          <li data-step="2"><button type="button"><b>The stick decides</b></button><p><code>rebalance()</code> runs every check again after the swaps. One breach reverts everything. If it passes, the decision is notched.</p></li>
+        </ol>
+      </div>
+      <div class="pin-stage">
+        <svg id="pinSvg" viewBox="0 0 680 640" aria-label="Proposal weights against their caps" role="img"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ LAWS -->
+  <section class="sec" id="laws">
+    <div class="layers">
+      <div class="layers-art">
+        <h2>Six hundred years of tamper-evident books</h2>
+        <canvas id="stickArt" aria-hidden="true"></canvas>
+        <p class="cap">England's Exchequer kept its accounts as notches on split hazel sticks until 1826. Carve an extra notch into your half and it no longer fits the other. <code>DecisionRegistry</code> is the other half.</p>
+      </div>
+      <ul class="layer-list">
+        <li>
+          <h3>Concentration</h3>
+          <p>No stock above its cap after a rebalance, unless that rebalance lowered it. The owner can tighten caps but never raise one past the hard ceiling.</p>
+          <div class="chips"><span><i style="background:#3fdc8c"></i>Stock ≤ 15%</span><span><i style="background:#e9dcb8"></i>T-bill ≤ 25%</span><span><i style="background:#666"></i>Hard ceiling 25%</span></div>
+        </li>
+        <li>
+          <h3>Turnover</h3>
+          <p>Basket assets sold in a UTC day stay within 5% of NAV. Putting new deposits to work doesn't count; rotating out of a position does.</p>
+          <div class="chips"><span>5% / day</span><span>DailyTurnover()</span><span>ceiling 20%</span></div>
+        </li>
+        <li>
+          <h3>Prices</h3>
+          <p>Every fill within 1% of Chainlink. No price older than its limit, and none while the L2 sequencer is down or just restarted. NAV may drop at most 1.5% per rebalance.</p>
+          <div class="chips"><span>Chainlink</span><span>≤ 24 h</span><span>Sequencer feed</span><span>Slippage()</span><span>ValueLoss()</span></div>
+        </li>
+        <li>
+          <h3>Exits</h3>
+          <p>At least 2% stays in cash for withdrawals. A guardian can pause deposits and trades, but the in-kind exit needs no oracle and never closes. Nobody has a function that moves funds out.</p>
+          <div class="chips"><span>Cash ≥ 2%</span><span>redeemInKind()</span><span>pause()</span><span>no sweep</span></div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================================================================ CTA -->
+  <section class="cta">
+    <canvas class="field" id="ctaField" aria-hidden="true"></canvas>
+    <div class="cta-copy">
+      <p class="chip dark"><i class="dot"></i>SIMULATED, NOT DEPLOYED</p>
+      <h2>Watch the clerks argue a rebalance</h2>
+      <p>Pick what the market just did. Watch each clerk's workflow light up, read the argument, then try to slip a trade past the stick yourself.</p>
+      <a class="btn white" href="app.html">Open the counting house</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="cols">
+      <div><h4>ENGINE</h4><a href="app.html">Counting house</a><a href="#clerks">The clerks</a><a href="#laws">The laws</a></div>
+      <div><h4>FIND US</h4><a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener">npm</a><a href="https://www.npmjs.com/package/stockfoil-mcp" target="_blank" rel="noopener">stockfoil-mcp</a><span>X (coming soon)</span></div>
+      <div><h4>CONTRACTS</h4><span>IndexVault</span><span>GuardrailController</span><span>DecisionRegistry</span></div>
+      <div><h4>STATUS</h4><span>21 Foundry tests pass</span><span>Not deployed</span><span>Not audited</span></div>
+      <div class="note">
+        <b>Read this first</b>
+        <p>Stockfoil Index is a prototype, not an offer or investment advice. Stock tokens on Robinhood Chain are debt instruments issued by Robinhood Assets (Jersey) Limited and aren't available in every country, including the US. No return is promised.</p>
+      </div>
+    </div>
+    <p class="copy">© 2026 Stockfoil Index</p>
+  </footer>
+</div>
+
+<script src="landing.js?v=10"></script>
+</body>
+</html>

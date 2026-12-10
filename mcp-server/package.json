@@ -1,0 +1,49 @@
+{
+  "name": "stockfoil-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Stockfoil Index: read the basket, simulate a personal sub-index, run the clerks' review, build unsigned deposits.",
+  "type": "module",
+  "bin": {
+    "stockfoil-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "viem": "^2.58.11",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "main": "dist/server.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "robinhood-chain",
+    "erc4626",
+    "index",
+    "ai-agents",
+    "stockfoil"
+  ],
+  "homepage": "https://stockfoil.org",
+  "author": "Stockfoil (https://stockfoil.org)",
+  "license": "MIT"
+}

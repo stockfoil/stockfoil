@@ -1,0 +1,12 @@
+contracts/out/
+contracts/cache/
+node_modules/
+dist/
+agents/.state/
+agents/.env
+.DS_Store
+contracts/lib/
+frontend/_old-lore/
+brand/source/
+*.log
+contracts/broadcast/*/31337/

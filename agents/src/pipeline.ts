@@ -1,0 +1,72 @@
+// One cycle: Almanac and Measurer read, the Steward proposes, the Warden reviews, the server records.
+import type { Llm, Usage } from "./llm.js";
+import { MODEL } from "./llm.js";
+import type { Vault } from "./mcp.js";
+import { fetchFred, type MacroData } from "./sources/fred.js";
+import { fetchPolygon, fixturePrices, indicators, type PriceSet } from "./sources/prices.js";
+import { almanac } from "./clerks/almanac.js";
+import { measurer } from "./clerks/measurer.js";
+import { steward, toRecord } from "./clerks/steward.js";
+import { warden } from "./clerks/warden.js";
+
+export interface CycleOptions {
+  label: string; // what prompted this cycle
+  context?: string; // operator's note, e.g. a headline
+  apply?: boolean; // update the simulated vault
+  startNewDay?: boolean;
+  expectedSlippagePct?: number; // until DEX quotes are wired in, an assumed figure (stated in the transcript)
+  macro?: MacroData | null; // injected in tests; fetched from FRED otherwise
+  prices?: PriceSet; // injected in tests; Polygon if a key is set, else the labelled fixture
+  today?: string;
+  onStep?: (clerk: string, text: string) => void;
+}
+
+export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
+  const step = o.onStep ?? (() => {});
+  const usage: Record<string, Usage> = {};
+  const today = o.today ?? new Date().toISOString().slice(0, 10);
+  const slip = o.expectedSlippagePct ?? Number(process.env.STOCKFOIL_EXPECTED_SLIPPAGE ?? 0.4);
+
+  // a data source failing must not kill the cycle: note it, carry on without it, and say so in the transcript
+  const notes: string[] = [];
+  const [macroData, prices, composition] = await Promise.all([
+    o.macro !== undefined ? o.macro : fetchFred().catch((e: Error) => { notes.push(`FRED unavailable (${e.message}); the Almanac works without macro data.`); return null; }),
+    o.prices ?? fetchPolygon().catch((e: Error) => { notes.push(`Massive unavailable (${e.message}); using the synthetic fixture.`); return null; }).then((p) => p ?? fixturePrices()),
+    vault.call("get_index_composition"),
+  ]);
+  for (const n of notes) step("Data", n);
+  const ind = indicators(prices);
+  const staleFeeds = ind.perAsset.filter((a) => a.stale).map((a) => a.sym);
+
+  const [m, q] = await Promise.all([almanac(llm, { macro: macroData, context: o.context, today }), measurer(llm, { ind })]);
+  usage.Almanac = m.usage; usage.Measurer = q.usage;
+  const macroText = `${m.data.read} Risk score ${m.data.riskScore} (${m.data.label}); bias: ${m.data.bias}.`;
+  const quantText = `${notes.length ? notes.join(" ") + " " : ""}${q.data.read} Average 60-day correlation ${ind.avgCorrelation60d}. Prices: ${ind.source}. Expected fill vs oracle assumed at ${slip}% (no DEX quotes wired in yet).`;
+  step("Almanac", macroText); step("Measurer", quantText);
+
+  const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds });
+  usage.Steward = s.usage;
+  const proposal = { sells: toRecord(s.data.sells), buys: toRecord(s.data.buys) };
+  const legs = (r: Record<string, number>) => Object.entries(r).map(([k, v]) => `${k} ${v}%`).join(", ") || "none";
+  const stewardText = `${s.data.case} Sells: ${legs(proposal.sells)}. Buys: ${legs(proposal.buys)}.${s.repaired ? " (corrected once before review)" : ""}`;
+  step("Steward", stewardText);
+
+  const w = await warden(vault, proposal, { expectedSlippagePct: slip, staleFeeds });
+  step("Warden", w.text);
+
+  const transcript = [
+    { clerk: "Almanac", role: "Macro", text: macroText },
+    { clerk: "Measurer", role: "Quant", text: quantText },
+    { clerk: "Steward", role: "Portfolio Manager", text: stewardText },
+    { clerk: "Warden", role: "Risk", text: w.text },
+  ];
+  if (w.review.verdict === "hold" || (!Object.keys(proposal.sells).length && !Object.keys(proposal.buys).length))
+    transcript.push({ clerk: "Steward", role: "Portfolio Manager", text: "Holding. Nothing is signed, so nothing reaches the chain." });
+  else transcript.push({ clerk: "Steward", role: "Portfolio Manager", text: `Accepting the Warden's version. Sells: ${legs(w.review.final.sells)}. Buys: ${legs(w.review.final.buys)}.` });
+
+  const decision = await vault.call("record_cycle", {
+    scenario: o.label, transcript, proposal, expectedSlippagePct: slip, staleFeeds,
+    macro: { score: m.data.riskScore, label: m.data.label }, apply: !!o.apply, startNewDay: !!o.startNewDay,
+  });
+  return { decision, model: MODEL, usage, notes, sources: { macro: macroData?.source ?? "none", prices: ind.source, isMarketData: ind.isMarketData } };
+}

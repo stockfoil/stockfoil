@@ -1,0 +1,149 @@
+{
+  "source": "Stockfoil clerks on the Claude API, applied to the simulated vault (nothing is on chain yet)",
+  "generatedAt": "2026-12-10T22:04:13.928Z",
+  "vault": {
+    "navUsd": 12479002,
+    "navPerShare": 1.0399,
+    "day": 1,
+    "usedTurnoverPct": 4,
+    "macro": {
+      "score": 0.63,
+      "label": "risk-off",
+      "asOf": "day 1, CPI day"
+    },
+    "weights": [
+      {
+        "sym": "NVDA",
+        "weightPct": 10.5
+      },
+      {
+        "sym": "MSFT",
+        "weightPct": 12
+      },
+      {
+        "sym": "AAPL",
+        "weightPct": 11.5
+      },
+      {
+        "sym": "AMZN",
+        "weightPct": 8
+      },
+      {
+        "sym": "GOOGL",
+        "weightPct": 7.5
+      },
+      {
+        "sym": "META",
+        "weightPct": 6
+      },
+      {
+        "sym": "AVGO",
+        "weightPct": 4
+      },
+      {
+        "sym": "BRK.B",
+        "weightPct": 5.5
+      },
+      {
+        "sym": "TSLA",
+        "weightPct": 4
+      },
+      {
+        "sym": "JPM",
+        "weightPct": 3.5
+      },
+      {
+        "sym": "BILL",
+        "weightPct": 23
+      },
+      {
+        "sym": "USDG",
+        "weightPct": 4.5
+      }
+    ]
+  },
+  "cycles": [
+    {
+      "id": 0,
+      "registryId": 0,
+      "day": 1,
+      "label": "CPI day",
+      "verdict": "approve",
+      "applied": true,
+      "turnoverPct": 4,
+      "navBeforeUsd": 12480000,
+      "navAfterUsd": 12479002,
+      "rationaleHash": "0x6506f08c9d80ae36e6cd0efc7345320a295fa1336390f79f913db9dc90b615c5",
+      "recordedAt": null,
+      "transcript": [
+        {
+          "clerk": "Almanac",
+          "role": "Macro",
+          "text": "The 2-year at 4.83% sits about 95bp above effective fed funds of 3.88%, which suggests the market expects tighter policy. The 10-year at 5.01% weighs on equity valuations, and T-bills now offer a competitive yield. Headline CPI at 3.7% YoY is well above core at 2.9%, and core still rose about 0.24% m/m in November, so inflation is not clearly resolved even as unemployment edged down to 4.0%. Modestly favor the T-bill sleeve and trim the highest-multiple tech names. The positive 2s10s spread (+18bp) supports financials as the relative overweight, but the labor data gives no case for a sharp de-risking. Risk score 0.63 (risk-off); bias: Lean toward financials; lean away from long-duration software and semiconductors."
+        },
+        {
+          "clerk": "Measurer",
+          "role": "Quant",
+          "text": "Momentum is mostly negative. NVDA is down 21.4% over 20 days, MSFT is down 14.1% with RSI near oversold at 31.4, and JPM, TSLA, AMZN and AVGO are also falling, while AAPL, META, GOOGL and BRK.B are roughly flat. Volatility is concentrated in the chip and high-beta names: NVDA's 20-day volatility of 122.8% is well above its 60-day level, and AVGO and TSLA are also rising. BRK.B and AAPL stay calm, average 60-day correlation is a moderate 0.32 so the basket only partly moves together, and all prices are current (delayed market data, none stale). Average 60-day correlation 0.32. Prices: Massive (formerly Polygon) daily aggregates, delayed. Expected fill vs oracle assumed at 0.4% (no DEX quotes wired in yet)."
+        },
+        {
+          "clerk": "Steward",
+          "role": "Portfolio Manager",
+          "text": "The Almanac reads risk-off (0.63): a 5.01% 10-year and competitive T-bill yields argue for leaning away from semiconductors and modestly favoring the T-bill sleeve and financials. The Measurer agrees on the semis, with NVDA down 21.4% over 20 days on extreme volatility and AVGO negative with rising volatility. So I trim NVDA (13.5% to 10.5%) and AVGO (5% to 4%), using 4% of the 5% daily turnover limit, and put 3% into BILL (20% to 23%, under the 25% cap) and 1% into BRK.B (calm and flat, unlike the falling JPM), while leaving near-oversold MSFT and the 4.5% cash buffer alone. Sells: NVDA 3%, AVGO 1%. Buys: BILL 3%, BRK.B 1%."
+        },
+        {
+          "clerk": "Warden",
+          "role": "Risk",
+          "text": "All five checks pass. Approved as proposed."
+        },
+        {
+          "clerk": "Steward",
+          "role": "Portfolio Manager",
+          "text": "Accepting the Warden's version. Sells: NVDA 3%, AVGO 1%. Buys: BILL 3%, BRK.B 1%."
+        },
+        {
+          "clerk": "IndexVault",
+          "role": "contract (simulated)",
+          "text": "rebalance() passed every check. Sells: NVDA 3%, AVGO 1%. Buys: BILL 3%, BRK.B 1%. 4% of 5% daily turnover used. Decision #0 recorded."
+        }
+      ],
+      "checks": {
+        "oracle": {
+          "status": "pass",
+          "detail": "All listed feeds fresh (≤ 24 h); sequencer up.",
+          "contractError": null
+        },
+        "slippage": {
+          "status": "pass",
+          "detail": "Expected impact 0.4% (limit 1%). minOut comes from the oracle.",
+          "contractError": null
+        },
+        "concentration": {
+          "status": "pass",
+          "detail": "No stock above 15%, T-bills at most 25%.",
+          "contractError": null
+        },
+        "turnover": {
+          "status": "pass",
+          "detail": "Sells 4% of NAV; 5% of today's 5% budget left.",
+          "contractError": null
+        },
+        "cash": {
+          "status": "pass",
+          "detail": "Cash after trades 4.5% (floor 2%).",
+          "contractError": null
+        }
+      },
+      "trades": {
+        "sells": {
+          "NVDA": 3,
+          "AVGO": 1
+        },
+        "buys": {
+          "BILL": 3,
+          "BRK.B": 1
+        }
+      }
+    }
+  ]
+}
