@@ -1,11 +1,12 @@
-// "Live cycles": the clerks' real decisions (Claude + FRED + market data), exported by
-// `npm run cycle -- --publish-to ../frontend/data/cycles.json`. Applied to the simulated vault; nothing is on chain yet.
+// "Live cycles": the clerks' real decisions (Claude + FRED + market data). The daily job on the server publishes
+// data/mainnet-cycles.json (reviewing the real mainnet vault); the older simulated log is the fallback.
 (() => {
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
   const word = { approve: "approved", trim: "trimmed", hold: "held" };
-  fetch("data/cycles.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((log) => {
+  const load = (u) => fetch(u, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  load("data/mainnet-cycles.json").then((m) => (m && m.cycles && m.cycles.length ? m : load("data/cycles.json"))).then((log) => {
     if (!log || !log.cycles || !log.cycles.length) {
       $("#liveSrc").textContent = "No live cycle published yet.";
       $("#liveList").innerHTML = '<li class="live-empty">When the clerks run, their real transcripts appear here.</li>';
@@ -18,7 +19,7 @@
     log.cycles.forEach((c, i) => {
       const li = document.createElement("li");
       li.innerHTML = `<button type="button"><b>${esc(c.label)}</b><span class="chip v ${c.verdict}">${word[c.verdict] || c.verdict}${c.applied ? "" : ", not applied"}</span>
-        <small>day ${c.day} · ${when(c.recordedAt)} · turnover ${c.turnoverPct}% · ${c.rationaleHash.slice(0, 10)}…${c.rationaleHash.slice(-6)}</small></button>`;
+        <small>${log.vault.chainId ? "" : `day ${c.day} · `}${when(c.recordedAt)} · turnover ${c.turnoverPct}% · ${c.rationaleHash.slice(0, 10)}…${c.rationaleHash.slice(-6)}</small></button>`;
       li.querySelector("button").onclick = () => show(i);
       list.append(li);
     });
@@ -33,7 +34,9 @@
     }
     show(0);
     const v = log.vault;
-    $("#liveVault").textContent = `NAV ${usd(v.navUsd)} · ${v.navPerShare} per sfIDX · day ${v.day} · ${v.usedTurnoverPct}% of 5% sold today · Almanac ${v.macro.score} (${v.macro.label})`;
+    $("#liveVault").textContent = v.chainId
+      ? `Mainnet vault: NAV ${usd(v.navUsd)} · ${v.navPerShare} USDG per sfIDX · ${v.usedTurnoverPct}% of 5% sold today`
+      : `NAV ${usd(v.navUsd)} · ${v.navPerShare} per sfIDX · day ${v.day} · ${v.usedTurnoverPct}% of 5% sold today · Almanac ${v.macro.score} (${v.macro.label})`;
     $("#liveWeights").innerHTML = v.weights.map((w) => `<li class="w"><span class="sym">${esc(w.sym)}</span><span class="bar" aria-hidden="true"><i style="width:${(w.weightPct / 26) * 100}%"></i></span><span class="val">${w.weightPct.toFixed(1)}%</span></li>`).join("");
   }).catch(() => { $("#liveSrc").textContent = "Couldn't load the live log."; });
 })();

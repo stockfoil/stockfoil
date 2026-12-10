@@ -3,14 +3,14 @@
 // On a real vault (STOCKFOIL_RPC_URL, STOCKFOIL_VAULT, STOCKFOIL_CHAIN_ID set) the clerks read and review the real
 // holdings; add --plan to size, quote and simulate the rebalance from the executor, --execute to also send it.
 import { parseArgs } from "node:util";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { ClaudeLlm, MODEL } from "./llm.js";
 import { connectVault } from "./mcp.js";
 import { runCycle } from "./pipeline.js";
-import { writePublicLog } from "./publish.js";
-import { execConfigFromEnv, executeRebalance, loadExecutor, planRebalance } from "./execute.js";
+import { writePublicLog, type ExecRecord } from "./publish.js";
+import { execConfigFromEnv, executeRebalance, loadExecutor, planRebalance, vaultSummary } from "./execute.js";
 
 const { values: a } = parseArgs({ options: {
   label: { type: "string", default: "scheduled cycle" },
@@ -38,13 +38,19 @@ for (const k of ["ANTHROPIC_API_KEY", "FRED_API_KEY", "MASSIVE_API_KEY", "POLYGO
 const stateDir = fileURLToPath(new URL("../.state", import.meta.url));
 mkdirSync(stateDir, { recursive: true });
 const stateFile = process.env.STOCKFOIL_STATE_FILE ?? `${stateDir}/sim.json`;
+const exec = execConfigFromEnv();
+const execFile = `${stateFile}.exec.json`; // what happened on chain for each logged cycle
+const execs: Record<number, ExecRecord> = existsSync(execFile) ? JSON.parse(readFileSync(execFile, "utf8")) : {};
+const explorer = process.env.STOCKFOIL_EXPLORER ?? "https://robinhoodchain.blockscout.com";
+const publish = async (to: string) => exec
+  ? writePublicLog(stateFile, to, { source: `Stockfoil clerks on the Claude API, reviewing the real vault ${exec.vault} on Robinhood Chain (chain ${exec.chainId})`, vault: await vaultSummary(exec), execs, explorer })
+  : writePublicLog(stateFile, to);
 if (a["publish-only"]) {
   // npm run cycle -- --publish-only --publish-to ../frontend/data/cycles.json
-  const n = writePublicLog(stateFile, a["publish-to"] ?? `${stateDir}/public-cycles.json`);
+  const n = await publish(a["publish-to"] ?? `${stateDir}/public-cycles.json`);
   console.log(`wrote ${n} cycles to ${a["publish-to"] ?? `${stateDir}/public-cycles.json`}`);
   process.exit(0);
 }
-const exec = execConfigFromEnv();
 if ((a.plan || a.execute) && !exec) { console.error("--plan/--execute need STOCKFOIL_RPC_URL and STOCKFOIL_VAULT (and STOCKFOIL_CHAIN_ID)."); process.exit(1); }
 if (exec && a.apply) { console.error("--apply is for the simulation; on a real vault use --plan, then --execute."); process.exit(1); }
 const vault = await connectVault({ env: { STOCKFOIL_STATE_FILE: stateFile } });
@@ -74,12 +80,14 @@ try {
       console.log(`  targets (bps): ${plan.targets.join(", ")}`);
       const account = loadExecutor();
       const r = await executeRebalance(exec, plan, d.rationaleHash, { account, send: a.execute });
+      execs[d.logId] = { mode: a.execute ? "execute" : "plan", sent: r.sent, txHash: r.txHash, decisionId: r.decisionId, error: r.error, at: new Date().toISOString() };
+      writeFileSync(execFile, JSON.stringify(execs, null, 2));
       if (r.error) { console.log(`  not sent: ${r.error}`); process.exitCode = 1; }
       else if (!r.sent) console.log(`  simulation passed (gas ~${r.gasEstimate}). Run again with --execute to send.`);
       else console.log(`  SENT ${r.txHash} · decision #${r.decisionId} · NAV ${r.navBeforeUsd} -> ${r.navAfterUsd}`);
     }
   }
-  if (a["publish-to"]) console.log(`  published ${writePublicLog(stateFile, a["publish-to"])} cycles to ${a["publish-to"]}`);
+  if (a["publish-to"]) console.log(`  published ${await publish(a["publish-to"])} cycles to ${a["publish-to"]}`);
 } catch (e) {
   if (e instanceof Anthropic.AuthenticationError) console.error("No valid Anthropic credentials. Run `ant auth login` or set ANTHROPIC_API_KEY.");
   else if (e instanceof Anthropic.RateLimitError) console.error("Rate limited by the Claude API; try again shortly.");

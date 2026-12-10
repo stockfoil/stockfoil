@@ -197,3 +197,22 @@ export async function executeRebalance(cfg: ExecConfig, plan: Plan, rationaleHas
   }
   return { simulated: true, sent: true, txHash };
 }
+
+/** NAV, supply and weights of the real vault, for the public log. */
+export async function vaultSummary(cfg: ExecConfig) {
+  const c = createPublicClient({ chain: chainOf(cfg), transport: http(cfg.rpcUrl) });
+  const V2 = parseAbi(["function totalSupply() view returns (uint256)", "function decimals() view returns (uint8)", "function turnoverUsedBps() view returns (uint256)"]);
+  const [[tokens, vals, total], supply, dec, used] = await Promise.all([
+    c.readContract({ address: cfg.vault, abi: VAULT, functionName: "snapshot" }),
+    c.readContract({ address: cfg.vault, abi: V2, functionName: "totalSupply" }),
+    c.readContract({ address: cfg.vault, abi: V2, functionName: "decimals" }),
+    c.readContract({ address: cfg.vault, abi: V2, functionName: "turnoverUsedBps" }),
+  ]);
+  const syms = await Promise.all(tokens.map((t) => c.readContract({ address: t, abi: ERC20, functionName: "symbol" })));
+  const navUsd = Number(formatUnits(total, 18)), sup = Number(formatUnits(supply, dec));
+  return {
+    chainId: cfg.chainId, address: cfg.vault, navUsd, supply: sup, navPerShare: sup ? Math.round((navUsd / sup) * 10_000) / 10_000 : 1,
+    usedTurnoverPct: Number(used) / 100,
+    weights: tokens.map((_, i) => ({ sym: syms[i] === "SGOV" ? "BILL" : syms[i], weightPct: total > 0n ? Number((vals[i] * 10_000n) / total) / 100 : 0 })),
+  };
+}
