@@ -81,3 +81,19 @@ Static. Serve `frontend/` with any static server. The scenarios in the counting 
 - **Testnet (46630):** no official USDG and no Chainlink feeds, so the testnet deployment uses `DEMO=true` (labelled no-value tokens, real vault rules).
 - **The clerks** quote every leg on Uniswap QuoterV2 (mainnet, read-only) against Chainlink; a leg with no pool or feed holds the cycle.
 - Mainnet deployment is not done: it needs an external audit first.
+
+## Testnet deployment (Robinhood Chain testnet, 46630)
+
+Source verified on [the explorer](https://explorer.testnet.chain.robinhood.com). Demo mode: dUSDG, dNVDA, dMSFT and dBILL are labelled no-value tokens with mock feeds and a mock DEX; the vault, limits and registry are the real contracts.
+
+| Contract | Address |
+|---|---|
+| IndexVault (sfIDX) | `0x069b8B43A50955A0C5b10e1258660399a70Cf063` |
+| GuardrailController | `0xC9aeA6A817adBC2c1018D7e52C8322b9509c79a3` |
+| DecisionRegistry | `0x91a59aA157BB1B8834D86339a679866bff4C687b` |
+| dUSDG (base) | `0xB6baAb583BFC84276515B1F5f0EEF85C3cCB3FF2` |
+| MockAdapter | `0xD7498eA35203F88e55e60D064f1024E818cE46cA` |
+
+- First rebalance (3% dNVDA, 2% dBILL, rationale hash from a live clerks' cycle): `0xbc9259fc7727f9e94587b37cd97d6c791c18c8cd95b818afb73b126cfb8bac8e`. A 20% dNVDA order reverts on the 15% cap.
+- The vault also received and holds 1 official testnet TSLA stock token, so a contract can hold stock tokens.
+- Point the MCP server at it: `STOCKFOIL_RPC_URL=https://rpc.testnet.chain.robinhood.com STOCKFOIL_VAULT=0x069b8B43A50955A0C5b10e1258660399a70Cf063 STOCKFOIL_CHAIN_ID=46630 npx -y stockfoil-mcp`
