@@ -90,7 +90,7 @@ try {
       console.log(`  targets (bps): ${plan.targets.join(", ")}`);
       const account = loadExecutor();
       const r = await executeRebalance(exec, plan, d.rationaleHash, { account, send: a.execute });
-      execs[d.logId] = { mode: a.execute ? "execute" : "plan", sent: r.sent, txHash: r.txHash, decisionId: r.decisionId, error: r.error, at: new Date().toISOString() };
+      execs[d.logId] = { mode: a.execute ? "execute" : "plan", sent: r.sent, txHash: r.txHash, decisionId: r.decisionId, error: r.error, at: new Date().toISOString(), navBeforeUsd: r.navBeforeUsd, navAfterUsd: r.navAfterUsd };
       writeFileSync(execFile, JSON.stringify(execs, null, 2));
       if (r.error) { console.log(`  not sent: ${r.error}`); process.exitCode = 1; }
       else if (!r.sent) console.log(`  simulation passed (gas ~${r.gasEstimate}). Run again with --execute to send.`);

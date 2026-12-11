@@ -2,7 +2,8 @@
 export interface Bar { t: string; c: number }
 export interface PriceSet { source: string; isMarketData: boolean; bars: Record<string, Bar[]> }
 
-export const TICKERS = ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "BRK.B", "TSLA", "JPM"];
+// the equity names the clerks can hold (the mainnet basket; SGOV and USDG need no momentum read)
+export const TICKERS = ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "AMD", "MU", "SPY", "QQQ"];
 
 /** Massive (formerly Polygon.io) daily aggregates. Free key at massive.com; free tier is 5 calls/min and delayed, we wait on 429. */
 export async function fetchPolygon(key = process.env.MASSIVE_API_KEY ?? process.env.POLYGON_API_KEY, days = 120, fetchImpl: typeof fetch = fetch): Promise<PriceSet | null> {

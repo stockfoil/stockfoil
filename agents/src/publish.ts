@@ -16,7 +16,7 @@ interface StateFile {
   }[];
 }
 
-export interface ExecRecord { mode: "plan" | "execute"; sent: boolean; txHash?: string; decisionId?: number; error?: string; at: string }
+export interface ExecRecord { mode: "plan" | "execute"; sent: boolean; txHash?: string; decisionId?: number; error?: string; at: string; navBeforeUsd?: number; navAfterUsd?: number }
 export interface OnChainOpts { source: string; vault: unknown; execs: Record<number, ExecRecord>; explorer: string }
 
 export function publicLog(stateFile: string, limit = 20, chain?: OnChainOpts) {
@@ -39,7 +39,11 @@ export function publicLog(stateFile: string, limit = 20, chain?: OnChainOpts) {
     cycles: st.decisions.slice(-limit).reverse().map((d) => ({
       id: d.logId, registryId: chain ? chain.execs[d.logId]?.decisionId ?? null : d.registryId, day: d.day, label: d.scenario, verdict: d.verdict,
       applied: chain ? !!chain.execs[d.logId]?.sent : d.applied,
-      turnoverPct: d.turnoverPct, navBeforeUsd: d.navBeforeUsd, navAfterUsd: d.navAfterUsd, rationaleHash: d.rationaleHash,
+      turnoverPct: d.turnoverPct, rationaleHash: d.rationaleHash,
+      // on chain, the NAV the contract itself read before and after the rebalance; otherwise the simulated vault's
+      navBeforeUsd: chain?.execs[d.logId]?.navBeforeUsd ?? d.navBeforeUsd, navAfterUsd: chain?.execs[d.logId]?.navAfterUsd ?? d.navAfterUsd,
+      txHash: chain?.execs[d.logId]?.sent ? chain.execs[d.logId].txHash ?? null : null,
+      txUrl: chain?.execs[d.logId]?.sent && chain.execs[d.logId].txHash ? `${chain.explorer}/tx/${chain.execs[d.logId].txHash}` : null,
       recordedAt: d.recordedAt ?? null,
       transcript: [...d.transcript, ...execLine(d.logId)],
       checks: Object.fromEntries(Object.entries(d.review.checks).map(([k, c]) => [k, { status: c.status, detail: c.detail, contractError: c.contractError ?? null }])),
