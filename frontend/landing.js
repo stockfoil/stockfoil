@@ -198,9 +198,19 @@
 
   // ------------------------------------------------------------------ basket band
   (function band() {
-    const H = [["NVDA", 13.5], ["MSFT", 12.0], ["AAPL", 11.5], ["AMZN", 8.0], ["GOOGL", 7.5], ["META", 6.0], ["AVGO", 5.0], ["BRK.B", 4.5], ["TSLA", 4.0], ["JPM", 3.5], ["T-BILL", 20.0], ["USDG", 4.5]];
-    const html = H.map(([s, w]) => `<span>${s}<small>${w.toFixed(1)}%</small></span>`).join("");
-    $("#band").innerHTML = html + html;
+    // the real mainnet basket; weights from the clerks' published log once the vault holds something
+    const H = [["NVDA", "≤ 15%"], ["MSFT", "≤ 15%"], ["AAPL", "≤ 15%"], ["AMZN", "≤ 15%"], ["GOOGL", "≤ 15%"], ["META", "≤ 15%"], ["TSLA", "≤ 15%"], ["SGOV", "T-bills ≤ 25%"], ["USDG", "cash ≥ 2%"]];
+    const draw = (rows) => { const html = rows.map(([s, w]) => `<span>${s}<small>${w}</small></span>`).join(""); $("#band").innerHTML = html + html; };
+    draw(H);
+    fetch("data/mainnet-cycles.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((log) => {
+      const v = log && log.vault; if (!v || !v.weights) return;
+      const note = $("#basketNote");
+      if (!(v.navUsd > 0)) { if (note) note.textContent = "The vault is open and still empty, so there are no weights yet. They appear here after the first deposit and the next daily cycle."; return; }
+      const wOf = (s) => (v.weights.find((x) => x.sym === s) || {}).weightPct;
+      document.querySelectorAll("#basket tr[data-sym]").forEach((tr) => { const w = wOf(tr.dataset.sym); if (w != null) tr.querySelector(".w").textContent = w.toFixed(1) + "%"; });
+      draw(H.map(([s]) => [s, ((wOf(s === "SGOV" ? "BILL" : s) ?? 0)).toFixed(1) + "%"]));
+      if (note) note.textContent = `Weights from the mainnet vault (NAV $${Math.round(v.navUsd).toLocaleString("en-US")}), updated ${new Date(log.generatedAt).toISOString().slice(0, 16).replace("T", " ")} UTC.`;
+    }).catch(() => {});
   })();
 
   // ------------------------------------------------------------------ intro: ASCII orb (the basket)

@@ -18,11 +18,16 @@ im = np.asarray(src, np.float32) / 255
 lum = im @ np.array([0.299, 0.587, 0.114], np.float32)
 
 # soft gold mask (gold has far more green than the leather)
-g = np.asarray(Image.fromarray(((im[..., 1] > 0.29) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
+# grown by 2 px so the gold's lit rim counts as metal (it used to fall on the leather side and turn cyan)
+g = np.asarray(Image.fromarray(((im[..., 1] > 0.29) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
 
 # leather: keep its relative light and dark (grain, vignette, emboss shadows) around the sage base
 lea_ref = np.median(lum[g < 0.1])
-leather = SAGE[None, None, :] * np.clip(lum / lea_ref, 0, 3)[..., None] ** 0.55
+f = np.clip(lum / lea_ref, 0, 3)[..., None] ** 0.55
+# darker than the leather: scale the sage. Lighter: blend towards a warm neutral light instead of scaling the sage,
+# which is what pushed the emboss highlights to light cyan.
+LIGHT = np.array([0.90, 0.89, 0.84], np.float32)
+leather = np.where(f <= 1, SAGE[None, None, :] * f, SAGE[None, None, :] + (LIGHT - SAGE)[None, None, :] * np.clip((f - 1) / 0.6, 0, 1))
 # gold: same idea around cream, so the leather grain and top light stay visible on the mark
 gold_ref = np.median(lum[g > 0.9])
 metal = CREAM[None, None, :] * np.clip(lum / gold_ref, 0, 3)[..., None] ** 0.45
@@ -32,7 +37,9 @@ img = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
 
 # avatar: square crop centred on the mark
 cx, cy, half = 368, 550, 330
-img.crop((cx - half, cy - half, cx + half, cy + half)).resize((1000, 1000), Image.LANCZOS).save(out / "x-avatar-1000.png")
+av = img.crop((cx - half, cy - half, cx + half, cy + half)).resize((1000, 1000), Image.LANCZOS)
+av.save(out / "x-avatar-1000.png"); av.resize((400, 400), Image.LANCZOS).save(out / "x-avatar-400.png")
+av.resize((600, 600), Image.LANCZOS).save(out / "x-avatar-600.jpg", quality=92)
 
 # banner 1500 x 500: the real band through the mark in the middle, plain leather either side, cross-faded
 band = img.crop((0, 300, 736, 800))                          # 736 x 500, mark centred

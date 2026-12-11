@@ -73,8 +73,8 @@
   </div>
 </section>
 
-<div class="band" aria-label="The basket, simulated weights">
-  <span class="band-tag">BASKET · SIMULATED</span>
+<div class="band" aria-label="The basket on mainnet">
+  <a class="band-tag" href="#basket">BASKET · MAINNET</a>
   <div class="band-track" id="band"></div>
 </div>
 
@@ -117,6 +117,46 @@
   </section>
 
   <!-- ================================================================ CLERKS -->
+  <!-- ================================================================ BASKET -->
+  <section class="sec" id="basket">
+    <span class="tag">THE BASKET</span>
+    <div class="basket">
+      <div class="basket-copy">
+        <h2>Seven US stocks, a T-bill fund and cash</h2>
+        <p class="sub">Is it like the S&amp;P 500? Not quite. The S&amp;P 500 holds about 500 companies, weighted by size. Stockfoil holds a short list: seven of the largest companies in that index, short-term US Treasury bills and cash. The clerks set the weights every weekday, inside caps the contract enforces.</p>
+        <dl class="vs">
+          <div><dt></dt><dd><b>S&amp;P 500 fund</b></dd><dd><b>Stockfoil</b></dd></div>
+          <div><dt>Holds</dt><dd>About 500 companies</dd><dd>7 stocks, T-bills, cash</dd></div>
+          <div><dt>Weights</dt><dd>By company size</dd><dd>Chosen by the clerks, each stock capped at 15%</dd></div>
+          <div><dt>Changes</dt><dd>On a committee's schedule</dd><dd>A daily cycle, at most 5% of NAV sold a day</dd></div>
+          <div><dt>Safe part</dt><dd>None, all stocks</dd><dd>Up to 25% in T-bills, at least 2% cash</dd></div>
+        </dl>
+      </div>
+      <div class="basket-table">
+        <table>
+          <thead><tr><th>Ticker</th><th>What it is</th><th>Limit</th><th>Weight now</th><th>Token</th></tr></thead>
+          <tbody>
+          <tr data-sym="NVDA"><td><b>NVDA</b></td><td>NVIDIA<small>Chips for AI and graphics</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC" target="_blank" rel="noopener" aria-label="NVDA token on the explorer">0xd060…9EEC</a></td></tr>
+          <tr data-sym="MSFT"><td><b>MSFT</b></td><td>Microsoft<small>Software and cloud</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0xe93237C50D904957Cf27E7B1133b510C669c2e74" target="_blank" rel="noopener" aria-label="MSFT token on the explorer">0xe932…2e74</a></td></tr>
+          <tr data-sym="AAPL"><td><b>AAPL</b></td><td>Apple<small>Phones, computers, services</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9" target="_blank" rel="noopener" aria-label="AAPL token on the explorer">0xaF3D…93f9</a></td></tr>
+          <tr data-sym="AMZN"><td><b>AMZN</b></td><td>Amazon<small>Online retail and cloud</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0x12f190a9F9d7D37a250758b26824B97CE941bF54" target="_blank" rel="noopener" aria-label="AMZN token on the explorer">0x12f1…bF54</a></td></tr>
+          <tr data-sym="GOOGL"><td><b>GOOGL</b></td><td>Alphabet<small>Search, ads and cloud</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0x2e0847E8910a9732eB3fb1bb4b70a580ADAD4FE3" target="_blank" rel="noopener" aria-label="GOOGL token on the explorer">0x2e08…4FE3</a></td></tr>
+          <tr data-sym="META"><td><b>META</b></td><td>Meta<small>Social apps and ads</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0xc0D6457C16Cc70d6790Dd43521C899C87ce02f35" target="_blank" rel="noopener" aria-label="META token on the explorer">0xc0D6…2f35</a></td></tr>
+          <tr data-sym="TSLA"><td><b>TSLA</b></td><td>Tesla<small>Electric cars and energy</small></td><td>≤ 15%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0x322F0929c4625eD5bAd873c95208D54E1c003b2d" target="_blank" rel="noopener" aria-label="TSLA token on the explorer">0x322F…3b2d</a></td></tr>
+          <tr data-sym="BILL"><td><b>SGOV</b></td><td>iShares 0–3 Month Treasury Bond ETF<small>Short-term US Treasury bills</small></td><td>≤ 25%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5" target="_blank" rel="noopener" aria-label="SGOV token on the explorer">0x92FD…F9B5</a></td></tr>
+          <tr data-sym="USDG"><td><b>USDG</b></td><td>Global Dollar<small>Cash, kept for withdrawals</small></td><td>≥ 2%</td><td class="w">–</td><td><a href="https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" target="_blank" rel="noopener" aria-label="USDG token on the explorer">0x5fc5…d168</a></td></tr>
+          </tbody>
+        </table>
+        <p class="basket-note" id="basketNote">Weights come from the mainnet vault after each daily cycle.</p>
+      </div>
+    </div>
+    <div class="why-these">
+      <h3>Why only these?</h3>
+      <p>A name joins the basket only if three things exist on Robinhood Chain: its stock token, a Chainlink price feed, and a live USDG pool to trade it in. Broadcom and JPMorgan have no price feed there yet, and Berkshire Hathaway isn't tokenized, so they're left out. Adding a name goes through the 48 hour timelock, in public.</p>
+      <p>Deposit USDG and you get sfIDX, a share of the whole basket. You can always take your exit as a slice of every token the vault holds. Stock tokens are debt instruments issued by Robinhood Assets (Jersey) Limited that track the share price; they aren't shares and aren't available in every country.</p>
+    </div>
+  </section>
+
   <section class="sec" id="clerks">
     <h2 class="h2-wide">Four clerks at the table.</h2>
     <div class="cards4" id="clerkCards"></div>
@@ -178,7 +218,7 @@
   <section class="cta">
     <canvas class="field" id="ctaField" aria-hidden="true"></canvas>
     <div class="cta-copy">
-      <p class="chip dark"><i class="dot"></i>SIMULATED, NOT DEPLOYED</p>
+      <p class="chip dark"><i class="dot"></i>SIMULATOR · THE VAULT ITSELF IS LIVE</p>
       <h2>Watch the clerks argue a rebalance</h2>
       <p>Pick what the market just did. Watch each clerk's workflow light up, read the argument, then try to slip a trade past the stick yourself.</p>
       <a class="btn white" href="app.html">Open the counting house</a>
@@ -187,10 +227,10 @@
 
   <footer class="foot">
     <div class="cols">
-      <div><h4>ENGINE</h4><a href="app.html">Counting house</a><a href="#clerks">The clerks</a><a href="#laws">The laws</a></div>
+      <div><h4>ENGINE</h4><a href="#basket">The basket</a><a href="app.html">Counting house</a><a href="#clerks">The clerks</a><a href="#laws">The laws</a></div>
       <div><h4>FIND US</h4><a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener">npm</a><a href="https://www.npmjs.com/package/stockfoil-mcp" target="_blank" rel="noopener">stockfoil-mcp</a><span>X (coming soon)</span></div>
-      <div><h4>CONTRACTS</h4><span>IndexVault</span><span>GuardrailController</span><span>DecisionRegistry</span></div>
-      <div><h4>STATUS</h4><span>21 Foundry tests pass</span><span>Not deployed</span><span>Not audited</span></div>
+      <div><h4>CONTRACTS</h4><a href="https://robinhoodchain.blockscout.com/address/0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265" target="_blank" rel="noopener">IndexVault</a><a href="https://robinhoodchain.blockscout.com/address/0xf4Aa281595B2add4F65161d8e7794Daa4c3C84BF" target="_blank" rel="noopener">GuardrailController</a><a href="https://robinhoodchain.blockscout.com/address/0x0ed9182a93847b48Cee1C8E18da815Cc81Bb45d4" target="_blank" rel="noopener">DecisionRegistry</a></div>
+      <div><h4>STATUS</h4><span>Live on Robinhood Chain mainnet</span><span>Internal security review</span><span>No third-party audit yet</span></div>
       <div class="note">
         <b>Read this first</b>
         <p>Stockfoil Index is a prototype, not an offer or investment advice. Stock tokens on Robinhood Chain are debt instruments issued by Robinhood Assets (Jersey) Limited and aren't available in every country, including the US. No return is promised.</p>
