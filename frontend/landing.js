@@ -206,10 +206,41 @@
       const v = log && log.vault; if (!v || !v.weights) return;
       const note = $("#basketNote");
       if (!(v.navUsd > 0)) { if (note) note.textContent = "The vault is open and still empty, so there are no weights yet. They appear here after the first deposit and the next daily cycle."; return; }
-      const wOf = (s) => (v.weights.find((x) => x.sym === s) || {}).weightPct;
+      const wOf = (s) => (v.weights.find((x) => x.sym === (s === "SGOV" ? "BILL" : s)) || {}).weightPct;
       document.querySelectorAll("#basket tr[data-sym]").forEach((tr) => { const w = wOf(tr.dataset.sym); if (w != null) tr.querySelector(".w").textContent = w.toFixed(1) + "%"; });
-      draw(H.map(([s]) => [s, ((wOf(s === "SGOV" ? "BILL" : s) ?? 0)).toFixed(1) + "%"]));
+      draw(H.map(([s]) => [s, (wOf(s) ?? 0).toFixed(1) + "%"]));
       if (note) note.textContent = `Weights from the mainnet vault (NAV $${Math.round(v.navUsd).toLocaleString("en-US")}), updated ${new Date(log.generatedAt).toISOString().slice(0, 16).replace("T", " ")} UTC.`;
+    }).catch(() => {});
+  })();
+
+  // ------------------------------------------------------------------ on chain: the real vault and its latest applied rebalance
+  (function onchain() {
+    const sec = $("#onchain"); if (!sec) return;
+    const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const usd = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(n) < 1000 ? 4 : 2 });
+    const NAMES = { BILL: "SGOV (T-bills)", USDG: "USDG (cash)" };
+    fetch("data/mainnet-cycles.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((log) => {
+      if (!log || !log.vault || !Array.isArray(log.cycles)) return;
+      const applied = log.cycles.filter((c) => c.applied && c.txUrl);
+      if (!applied.length) return;
+      const v = log.vault, c = applied[0];
+      $("#ocNav").textContent = usd(v.navUsd);
+      $("#ocNps").textContent = v.navPerShare != null ? Number(v.navPerShare).toFixed(4) : "—";
+      $("#ocCount").textContent = String(applied.length);
+      const last = log.cycles[0];
+      $("#ocWhen").textContent = `${(last.recordedAt || log.generatedAt).slice(0, 16).replace("T", " ")} UTC · ${last.verdict}`;
+      $("#ocTx").href = c.txUrl;
+      $("#ocTitle").textContent = `Decision #${c.registryId ?? "?"} · ${(c.recordedAt || "").slice(0, 10)}`;
+      $("#ocVerdict").textContent = c.verdict === "approve" ? "approved and sent" : c.verdict;
+      const ws = (v.weights || []).filter((w) => w.weightPct > 0).sort((a, b) => b.weightPct - a.weightPct);
+      $("#ocWeights").innerHTML = ws.map((w) => `<li><span>${esc(NAMES[w.sym] || w.sym)}</span><i style="--w:${Math.min(100, w.weightPct)}%"></i><b>${w.weightPct.toFixed(1)}%</b></li>`).join("");
+      const t = c.trades || {}, side = (o) => Object.entries(o || {}).map(([k, p]) => `${esc(NAMES[k] || k)} ${p}%`).join(", ") || "none";
+      $("#ocTrade").innerHTML = `Bought ${side(t.buys)} of NAV, paid from ${side(t.sells)}. NAV ${usd(c.navBeforeUsd)} before, ${usd(c.navAfterUsd)} after, read by the contract in the same transaction.`;
+      const st = (c.transcript || []).find((x) => x.clerk === "Steward"); // the proposal, not the later acceptance
+      $("#ocQuote").textContent = st ? st.text.replace(/\s*Sells:.*$/, "") : "";
+      $("#ocChecks").innerHTML = Object.entries(c.checks || {}).map(([k, x]) => `<li class="${esc(x.status)}"><b>${esc(k)}</b> ${esc(x.detail)}</li>`).join("");
+      $("#ocHash").textContent = c.rationaleHash;
+      sec.hidden = false;
     }).catch(() => {});
   })();
 

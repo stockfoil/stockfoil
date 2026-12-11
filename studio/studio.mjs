@@ -25,7 +25,7 @@ const SECRET = SECRETS.burnSecret;
 
 const RPC = (process.env.STOCKFOIL_TOKEN_RPC || process.env.RPC_URL || "https://rpc.mainnet.chain.robinhood.com").split(",")[0].trim();
 const provider = new ethers.JsonRpcProvider(RPC, 4663, { staticNetwork: true, cacheTimeout: -1 });
-export const EXPLORER = "https://explorer.mainnet.chain.robinhood.com";
+export const EXPLORER = "https://robinhoodchain.blockscout.com";
 // Pons v2 and Uniswap v4 on Robinhood Chain
 const FACTORY = "0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e", HOOK = "0xE5e702641Ea86F4ae6cC3cDaeD2B886f976Be044";
 const ROUTER = "0x8876789976dEcBfCbBbe364623C63652db8C0904", POOL_MANAGER = "0x8366a39CC670B4001A1121B8F6A443A643e40951";

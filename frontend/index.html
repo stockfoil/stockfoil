@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="landing.css?v=11">
+<link rel="stylesheet" href="landing.css?v=13">
 </head>
 <body>
 <a class="skip" href="#engine">Skip to content</a>
@@ -82,6 +82,41 @@
 
 <!-- ================================================================ PLATE -->
 <div class="plate">
+  <!-- ================================================================ ON CHAIN (real; filled from data/mainnet-cycles.json) -->
+  <section class="sec" id="onchain" hidden>
+    <span class="tag">ON CHAIN · MAINNET</span>
+    <div class="oc">
+      <div class="oc-lead">
+        <h2>Not a demo. The vault trades.</h2>
+        <p>The clerks run every weekday against the real vault on Robinhood Chain. When the Warden approves, the executor calls <code>rebalance()</code>, and the contract checks every law again, then stores the hash of the reasoning in the same transaction. The cycle cards in the hero are a scripted demo; everything in this section is read from mainnet.</p>
+        <dl class="oc-facts">
+          <div><dt>Vault NAV</dt><dd id="ocNav">—</dd></div>
+          <div><dt>NAV per sfIDX</dt><dd id="ocNps">—</dd></div>
+          <div><dt>Rebalances on chain</dt><dd id="ocCount">—</dd></div>
+          <div><dt>Last cycle</dt><dd id="ocWhen">—</dd></div>
+        </dl>
+        <div class="oc-links">
+          <a class="btn dark" id="ocTx" target="_blank" rel="noopener">See the rebalance on the explorer</a>
+          <a class="oc-link" href="https://robinhoodchain.blockscout.com/address/0x6453477185A369732D9C9993f4D62c8bF48cddb8" target="_blank" rel="noopener">The vault contract</a>
+          <a class="oc-link" href="https://robinhoodchain.blockscout.com/address/0xa7d1Ae16FEDDEE2f6a1Ba4d7f450dE259Fa5D243" target="_blank" rel="noopener">DecisionRegistry</a>
+          <a class="oc-link" href="https://repo.sourcify.dev/4663/0x6453477185A369732D9C9993f4D62c8bF48cddb8" target="_blank" rel="noopener">Verified source</a>
+        </div>
+      </div>
+      <div class="oc-card">
+        <div class="oc-head"><b id="ocTitle">Decision</b><span id="ocVerdict" class="oc-verdict">—</span></div>
+        <h3>What the vault holds now</h3>
+        <ul class="oc-weights" id="ocWeights"></ul>
+        <h3>The trade</h3>
+        <p class="oc-trade" id="ocTrade"></p>
+        <h3>Why, in the Steward's words</h3>
+        <blockquote class="oc-quote" id="ocQuote"></blockquote>
+        <h3>The Warden's checks</h3>
+        <ul class="oc-checks" id="ocChecks"></ul>
+        <p class="oc-hash">reasoning hash <code id="ocHash"></code></p>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="engine">
     <span class="tag">THE ENGINE</span>
     <div class="intro">
@@ -291,7 +326,7 @@
   </footer>
 </div>
 
-<script src="landing.js?v=10"></script>
+<script src="landing.js?v=12"></script>
 <script src="ca.js?v=1"></script>
 </body>
 </html>
