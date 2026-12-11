@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="landing.css?v=15">
+<link rel="stylesheet" href="landing.css?v=16">
 </head>
 <body>
 <a class="skip" href="#engine">Skip to content</a>
@@ -114,6 +114,20 @@
         <ul class="oc-checks" id="ocChecks"></ul>
         <p class="oc-hash">reasoning hash <code id="ocHash"></code></p>
       </div>
+    </div>
+  </section>
+
+  <!-- ================================================================ $FOIL BURNS (filled by ca.js from /api/token) -->
+  <section class="sec" id="burns" hidden>
+    <span class="tag">$FOIL · BURNED</span>
+    <div class="bn">
+      <div class="bn-lead">
+        <p class="bn-k">Sent to the dead address, read from chain</p>
+        <p class="bn-total"><span id="bnTotal">—</span> <small>$FOIL</small></p>
+        <p class="bn-pct"><span id="bnPct">—</span> of the supply, gone for good</p>
+        <p class="bn-note">$FOIL is the community token. It is not a share of the vault and pays nothing. Every burn listed here is a transaction anyone can open.</p>
+      </div>
+      <ol class="bn-list" id="bnList"></ol>
     </div>
   </section>
 
@@ -327,6 +341,6 @@
 </div>
 
 <script src="landing.js?v=12"></script>
-<script src="ca.js?v=1"></script>
+<script src="ca.js?v=2"></script>
 </body>
 </html>

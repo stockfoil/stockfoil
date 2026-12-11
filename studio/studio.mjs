@@ -278,6 +278,37 @@ const publicTotals = () => {
   return { boughtEth: String(+sum(buys, "spentEth").toFixed(18)), boughtUsd: +sum(buys, "usd").toFixed(2), burned: String(sum(done, "burned")), runs: done.length,
     bought: String(sum(buys, "burned")), buybacks: buys.length, supply: String(sum(sup, "burned")), supplyBurns: sup.length };
 };
+// ---------- every burn on chain, not only the studio's: Transfer logs of the token to the dead or zero address ----------
+// Scanned once back to the launch, then only new blocks; kept in chainburns.json so a restart does not rescan.
+const TRANSFER_TOPIC = ethers.id("Transfer(address,address,uint256)");
+const SINKS = [DEAD, ethers.ZeroAddress].map((a) => ethers.zeroPadValue(a, 32));
+const LOOKBACK = Number(process.env.BURN_SCAN_LOOKBACK || 1_500_000), CHUNK = 90_000;   // the public RPC allows 100k blocks per getLogs; ~10 blocks a second, so 1.5M is about 40 hours back
+let scanning = null;
+async function chainBurns(ca) {
+  let st = read("chainburns.json", null);
+  if (!st || !sameCa(st.ca, ca)) st = { ca, next: null, items: [] };
+  const head = await again(() => provider.getBlockNumber(), 3);
+  let from = st.next ?? Math.max(0, head - LOOKBACK);
+  while (from <= head) {
+    const to = Math.min(head, from + CHUNK - 1);
+    const logs = await again(() => provider.getLogs({ address: ca, fromBlock: from, toBlock: to, topics: [TRANSFER_TOPIC, null, SINKS] }), 3);
+    for (const l of logs) {
+      if (st.items.some((x) => x.tx === l.transactionHash && x.log === l.index)) continue;
+      const b = await again(() => provider.getBlock(l.blockNumber), 3);
+      st.items.push({ tx: l.transactionHash, log: l.index, block: l.blockNumber, t: new Date(Number(b.timestamp) * 1000).toISOString(),
+        from: ethers.getAddress(ethers.dataSlice(l.topics[1], 12)), amount: ethers.formatUnits(BigInt(l.data), 18) });
+    }
+    from = to + 1; st.next = from; write("chainburns.json", st);
+  }
+  return st.items;
+}
+let supplyCache = null;
+async function totalSupply(ca) {
+  if (supplyCache?.ca === ca && Date.now() - supplyCache.at < 600_000) return supplyCache.v;
+  const v = ethers.formatUnits(await again(() => new ethers.Contract(ca, ["function totalSupply() view returns (uint256)"], provider).totalSupply(), 3), 18);
+  supplyCache = { ca, at: Date.now(), v }; return v;
+}
+
 let cache = null, lastDead = null;
 /** What the site shows: the CA once it is set, the dead-address balance and the finished burns. */
 export async function publicView() {
@@ -288,6 +319,15 @@ export async function publicView() {
     let dead = null; try { dead = ethers.formatUnits(await again(() => new ethers.Contract(cfg.ca, ERC20, provider).balanceOf(DEAD), 3), 18); lastDead = { ca: cfg.ca, dead }; } catch { if (lastDead?.ca === cfg.ca) dead = lastDead.dead; }
     v = { live: true, ca: cfg.ca, symbol: cfg.symbol, buy: cfg.buy || `https://ponsfamily.com/launchpad/${cfg.ca}`, explorer: EXPLORER, deadBalance: dead, totals: publicTotals(),
       burns: doneFor(cfg.ca).slice(0, 10).map(({ t, kind, burned, usd, spentEth, buyTx, burnTx }) => ({ t, kind: kind || "buyback", burned, usd: usd ?? null, spentEth: spentEth || null, buyTx: buyTx || null, burnTx })) };
+    // every burn on chain (also ones sent straight from a wallet), newest first; a slow RPC never blocks the CA
+    try {
+      if (!scanning) scanning = chainBurns(cfg.ca).finally(() => { scanning = null; });
+      const items = await Promise.race([scanning, new Promise((ok) => setTimeout(() => ok(null), 8000))]) ?? read("chainburns.json", { items: [] }).items;
+      const supply = await totalSupply(cfg.ca).catch(() => null);
+      const total = items.reduce((a, x) => a + Number(x.amount), 0);
+      v.burned = { total: String(total), pctOfSupply: supply ? +((total / Number(supply)) * 100).toFixed(4) : null, supply,
+        txs: [...items].sort((a, b) => b.block - a.block).slice(0, 20).map(({ tx, t, from, amount }) => ({ tx, t, from, amount, url: `${EXPLORER}/tx/${tx}` })) };
+    } catch { /* the CA still shows */ }
   }
   cache = { at: Date.now(), v }; return v;
 }
