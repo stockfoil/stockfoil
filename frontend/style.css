@@ -351,3 +351,17 @@ a.pill { text-decoration: none; color: var(--green, #18a862); border-color: curr
 .cachip .ca-copy.ok .tick { display: block; color: var(--ok); }
 .cachip .ca-buy { height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font: 500 12px var(--sans); }
 .cachip [hidden] { display: none; }
+
+/* header: two rows below 1240px (brand + links on top, live numbers under), so nothing wraps or overflows */
+.brand strong, .brand .sub { white-space: nowrap; }
+.env { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 1240px) {
+  .top { flex-wrap: wrap; row-gap: 10px; }
+  .env { margin-left: auto; }
+  .nav-stats { order: 3; width: 100%; margin: 0; gap: 32px; padding-top: 10px; border-top: 1px solid var(--line-2); }
+}
+@media (max-width: 640px) {
+  .env { margin-left: 0; justify-content: flex-start; }
+  .nav-stats { gap: 12px; justify-content: space-between; }
+  .nav-stats dt { font-size: 11px; }
+}
