@@ -373,7 +373,7 @@
         <h3>${c.name}<small>${c.alias}</small></h3>
         <p>${c.does}</p>
         <p class="cannot">${c.cannot}</p>
-        <a href="app.html#${c.tab}">See its workflow <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+        <a href="/app#${c.tab}">See its workflow <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
       </div>
     </article>`).join("");
 

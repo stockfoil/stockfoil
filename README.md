@@ -12,7 +12,7 @@ An index vault on Robinhood Chain. Four AI clerks (Almanac/Macro, Measurer/Quant
 contracts/    Foundry: IndexVault (ERC-4626), GuardrailController, DecisionRegistry, deploy script, tests
 mcp-server/   MCP server, published as stockfoil-mcp (npx -y stockfoil-mcp)
 agents/       the four clerks on the Claude API, with FRED and market data
-frontend/     stockfoil.org: landing (index.html) and the counting house (app.html, with the clerks' live log)
+frontend/     stockfoil.org: landing (index.html) and the counting house (app.html, served at /app; with the clerks' live log)
 brand/        logo, banner, bio
 ```
 
