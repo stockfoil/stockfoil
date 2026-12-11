@@ -147,39 +147,3 @@ contract ForkDeployTest is Test {
         assertTrue(o.guard.paused());
     }
 }
-
-import {AddAssets} from "../script/AddAssets.s.sol";
-import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
-
-/// The AddAssets batch against the deployed mainnet contracts on a fork: queued by the admin, refused before 48 h,
-/// executed after, and the new names price and trade through the real pools.
-contract ForkAddAssetsTest is Test {
-    address constant ADMIN = 0x70c693d4073c70273eEE7199BfE76a98AfFf6901;
-    address constant EXEC = 0xDd8BF7F1830Af596b267Cf10Fd7C4721863BFD3E;
-    address constant VAULT = 0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265;
-    address constant USDG_ = 0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168;
-
-    function test_fork_addAssetsThroughTheTimelock() public {
-        string memory rpc = vm.envOr("FORK_RPC", string(""));
-        if (bytes(rpc).length == 0) return;
-        vm.createSelectFork(rpc);
-        AddAssets s = new AddAssets();
-        (address[] memory t, uint256[] memory v, bytes[] memory d) = s.batch();
-        TimelockController tl = TimelockController(payable(0xc5d9947595A7D4875AfFe19Ce6841617C683621d));
-        vm.prank(ADMIN);
-        tl.scheduleBatch(t, v, d, bytes32(0), keccak256("stockfoil: add SPY QQQ AMD MU"), 48 hours);
-        vm.prank(ADMIN);
-        vm.expectRevert();
-        tl.executeBatch(t, v, d, bytes32(0), keccak256("stockfoil: add SPY QQQ AMD MU"));
-        // 48 h later; feeds are frozen on a fork, so refresh time only by the delay and re-check prices with a wide age
-        uint256 ts = block.timestamp;
-        vm.warp(ts + 48 hours + 1);
-        vm.prank(ADMIN);
-        tl.executeBatch(t, v, d, bytes32(0), keccak256("stockfoil: add SPY QQQ AMD MU"));
-        GuardrailController g = GuardrailController(0xf4Aa281595B2add4F65161d8e7794Daa4c3C84BF);
-        assertEq(g.assets().length, 12);
-        AddAssets.A[4] memory a = s.assets();
-        for (uint256 i; i < 4; ++i) { assertTrue(g.isListed(a[i].token)); assertGt(g.price(a[i].token), 0); }
-        assertEq(g.config(a[0].token).maxWeightBps, 2500);
-    }
-}

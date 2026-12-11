@@ -86,7 +86,7 @@ Static. Serve `frontend/` with any static server. The scenarios in the counting 
 
 ```
 cd agents
-export STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_CHAIN_ID=4663 STOCKFOIL_VAULT=0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265
+export STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_CHAIN_ID=4663 STOCKFOIL_VAULT=0x6453477185A369732D9C9993f4D62c8bF48cddb8
 npm run cycle -- --label "daily" --plan      # read and review the real holdings, size and quote every leg, simulate rebalance() from the executor
 npm run cycle -- --label "daily" --execute   # same, then send it with the executor key
 ```
@@ -101,16 +101,22 @@ Deployed with `script/DeployMainnet.s.sol`. Source verified on [Sourcify](https:
 
 | Contract | Address |
 |---|---|
-| IndexVault (sfIDX) | `0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265` |
-| GuardrailController | `0xf4Aa281595B2add4F65161d8e7794Daa4c3C84BF` |
-| DecisionRegistry | `0x0ed9182a93847b48Cee1C8E18da815Cc81Bb45d4` |
-| UniswapV3Adapter | `0x2C9FC69084fd2eE204B2F86251350ba49A6C6794` |
-| TimelockController (owner of all three, 48 h delay) | `0xc5d9947595A7D4875AfFe19Ce6841617C683621d` |
+| IndexVault (sfIDX) | `0x6453477185A369732D9C9993f4D62c8bF48cddb8` |
+| GuardrailController | `0x65cc7dd32Cd13075ABAbE6103A388d09b70389ae` |
+| DecisionRegistry | `0xa7d1Ae16FEDDEE2f6a1Ba4d7f450dE259Fa5D243` |
+| UniswapV3Adapter | `0x74D6EFbd6212004e9CaCC81127cCc196EEb3b586` |
+| TimelockController (owner of all three, 48 h delay) | `0x873EfF5AE9cbba93eca22Bb5e75EF5F4B2f297cc` |
 
-- Base asset: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`. Basket: NVDA, MSFT, AAPL, AMZN, GOOGL, META, TSLA (15% cap each) and SGOV (25%), with their Chainlink feeds.
+- Base asset: USDG `0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168`. Basket: NVDA, MSFT, AAPL, AMZN, GOOGL, META, TSLA, AMD, MU (15% cap each), SPY and QQQ (index funds, 25% each) and SGOV (T-bills, 25%), with their Chainlink feeds.
 - Executor (the clerks' hot key, rebalance only): `0xDd8BF7F1830Af596b267Cf10Fd7C4721863BFD3E`. Guardian (pause, halt cash exits): the admin wallet.
 - Launch caps 25,000 USDG total, 5,000 per address; 0.3% entry and exit fee kept by the vault.
-- Read it from the MCP server: `STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_VAULT=0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265 STOCKFOIL_CHAIN_ID=4663 npx -y stockfoil-mcp`
+- Read it from the MCP server: `STOCKFOIL_RPC_URL=https://rpc.mainnet.chain.robinhood.com STOCKFOIL_VAULT=0x6453477185A369732D9C9993f4D62c8bF48cddb8 STOCKFOIL_CHAIN_ID=4663 npx -y stockfoil-mcp`
+
+### Retired: first mainnet vault
+
+The first deployment (`0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265`, 8 assets) never took a deposit and is no longer used.
+It was replaced on 2026-12-11 by the vault above, deployed with 12 assets from the start instead of waiting 48 hours
+for the timelock to list four more.
 
 ## Testnet deployment (Robinhood Chain testnet, 46630)
 

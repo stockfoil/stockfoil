@@ -12,7 +12,7 @@ import { MAINNET, planRebalance, executeRebalance, type ExecConfig } from "../sr
 
 const ANVIL = join(homedir(), ".foundry/bin/anvil");
 const PORT = 8552, RPC = `http://127.0.0.1:${PORT}`;
-const VAULT: Address = "0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265";
+const VAULT: Address = "0x6453477185A369732D9C9993f4D62c8bF48cddb8";
 const EXECUTOR: Address = "0xDd8BF7F1830Af596b267Cf10Fd7C4721863BFD3E";
 const USDG: Address = "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168";
 const USDG_POOL: Address = "0xd4EB21209C4D6093f80B5b84f5C45cc093EA14a3"; // NVDA/USDG pool, a USDG holder to fund the fork

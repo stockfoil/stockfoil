@@ -39,7 +39,7 @@ const QUOTER_ABI = parseAbi([
   "function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160, uint32, uint256)",
 ]);
 
-export const MAINNET = { chainId: 4663, rpc: "https://rpc.mainnet.chain.robinhood.com", adapter: "0x2C9FC69084fd2eE204B2F86251350ba49A6C6794" as Address, quoter: "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7" as Address };
+export const MAINNET = { chainId: 4663, rpc: "https://rpc.mainnet.chain.robinhood.com", adapter: "0x74D6EFbd6212004e9CaCC81127cCc196EEb3b586" as Address, quoter: "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7" as Address };
 const ALIAS: Record<string, string> = { BILL: "SGOV" }; // clerks' name -> token symbol on chain
 
 export interface ExecConfig { rpcUrl: string; chainId: number; vault: Address; adapter: Address; quoter: Address; minOutBufferBps: number; uri: string }
