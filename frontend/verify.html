@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Stockfoil · Match the halves</title>
+<meta name="description" content="Check any rebalance yourself: your browser re-hashes the clerks' published reasoning and compares it with the hash stored on chain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="pages.css?v=3">
+</head>
+<body class="pg pg-verify">
+<header class="pg-top">
+  <a class="brand" href="/" aria-label="Stockfoil, back to the front page"><img class="mark" src="assets/logo-mark.svg" alt="" width="28" height="28"><strong>Stockfoil</strong><span class="ver">v1.5</span></a>
+  <nav class="pg-nav" aria-label="Pages"><a href="/verify" aria-current="page">Verify</a><a href="/build">Build</a><a href="/vault">Vault</a><a href="/app">Counting house</a></nav>
+  <div class="pg-right">
+    <div class="cachip soon" id="caChip" title="$FOIL contract address"><span class="ca-k">CA</span><code class="ca-addr">Coming soon</code><button type="button" class="ca-copy" hidden aria-label="Copy the contract address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><a class="ca-buy" hidden target="_blank" rel="noopener">Buy</a></div>
+    <a class="iconlink" href="https://x.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+    <a class="iconlink" href="https://github.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <a class="iconlink" href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
+  </div>
+</header>
+<main class="pg-main">
+<section class="pg-hero">
+  <p class="pg-kick">New in v1.5</p>
+  <h1>Match the halves.</h1>
+  <p class="pg-lede">A tally stick was split in two, so nobody could change the record later. Stockfoil does the same: every rebalance stores a hash of the clerks' reasoning on chain. Your browser re-hashes the published words and compares the two halves. No trust in us needed.</p>
+</section>
+
+<section class="vf">
+  <div class="vf-pick">
+    <label for="vfSel">Decision on chain</label>
+    <select id="vfSel" aria-label="Choose a decision"></select>
+    <button class="pg-btn" id="vfRun" type="button">Match the halves</button>
+  </div>
+
+  <ol class="vf-steps" id="vfSteps">
+    <li data-s="1"><span class="vf-n">1</span><div><b>Read the published reasoning</b><p id="vf1">The clerks' words for this cycle, from stockfoil.org/data/mainnet-cycles.json.</p></div></li>
+    <li data-s="2"><span class="vf-n">2</span><div><b>Hash it in your browser</b><p>SHA-256 of <code>{scenario, day, transcript}</code>, computed on this device.</p><code class="vf-hash" id="vf2">—</code></div></li>
+    <li data-s="3"><span class="vf-n">3</span><div><b>Read the half on chain</b><p id="vf3t">DecisionRegistry.get(id) on Robinhood Chain mainnet.</p><code class="vf-hash" id="vf3">—</code></div></li>
+    <li data-s="4"><span class="vf-n">4</span><div><b>Compare</b><p id="vf4">Two hashes, side by side.</p></div></li>
+  </ol>
+  <div class="vf-stamp" id="vfStamp" hidden></div>
+
+  <details class="vf-tamper" id="vfTamper">
+    <summary>Try to cheat: change one word of the reasoning</summary>
+    <p>Edit the Steward's words below, then match again. Change a single character and the hash changes completely, so the halves no longer match. That is why the record can't be rewritten after the fact.</p>
+    <textarea id="vfEdit" rows="6" spellcheck="false"></textarea>
+    <div class="vf-row"><button class="pg-btn ghost" type="button" id="vfCheat">Match with my edit</button><button class="pg-btn ghost" type="button" id="vfReset">Put the original back</button></div>
+  </details>
+
+  <details class="vf-diy">
+    <summary>Check it without this page</summary>
+<pre><code>curl -s https://stockfoil.org/data/mainnet-cycles.json | node -e '
+const d = JSON.parse(require("fs").readFileSync(0, "utf8")), c = require("crypto");
+for (const x of d.cycles) {
+  const transcript = x.transcript.filter((t) => t.clerk !== "IndexVault");
+  console.log(x.registryId, "0x" + c.createHash("sha256").update(JSON.stringify({ scenario: x.label, day: x.day, transcript })).digest("hex"));
+}'
+# then compare with DecisionRegistry.get(id) at 0xa7d1Ae16FEDDEE2f6a1Ba4d7f450dE259Fa5D243</code></pre>
+  </details>
+</section>
+
+</main>
+<footer class="pg-foot"><p>Stockfoil v1.5 · Robinhood Chain mainnet · internally reviewed, no third-party audit yet. Nothing here is investment advice. $FOIL is the community token; it is not a share of the vault.</p><p><a href="/">Home</a> · <a href="/verify">Verify</a> · <a href="/build">Build</a> · <a href="/vault">Vault</a> · <a href="/app">Counting house</a> · <a href="https://x.com/stockfoil" target="_blank" rel="noopener">X</a> · <a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a></p></footer>
+<script src="ca.js?v=2"></script>
+<script src="verify.js?v=1"></script>
+</body>
+</html>

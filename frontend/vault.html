@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Stockfoil · The vault</title>
+<meta name="description" content="Deposit USDG or take your share out, from your own wallet. Live numbers from Robinhood Chain mainnet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="pages.css?v=3">
+</head>
+<body class="pg pg-vault">
+<header class="pg-top">
+  <a class="brand" href="/" aria-label="Stockfoil, back to the front page"><img class="mark" src="assets/logo-mark.svg" alt="" width="28" height="28"><strong>Stockfoil</strong><span class="ver">v1.5</span></a>
+  <nav class="pg-nav" aria-label="Pages"><a href="/verify">Verify</a><a href="/build">Build</a><a href="/vault" aria-current="page">Vault</a><a href="/app">Counting house</a></nav>
+  <div class="pg-right">
+    <div class="cachip soon" id="caChip" title="$FOIL contract address"><span class="ca-k">CA</span><code class="ca-addr">Coming soon</code><button type="button" class="ca-copy" hidden aria-label="Copy the contract address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><a class="ca-buy" hidden target="_blank" rel="noopener">Buy</a></div>
+    <a class="iconlink" href="https://x.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
+    <a class="iconlink" href="https://github.com/stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+    <a class="iconlink" href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener" aria-label="Stockfoil on npm" title="npm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg></a>
+  </div>
+</header>
+<main class="pg-main">
+<section class="pg-hero">
+  <p class="pg-kick">New in v1.5</p>
+  <h1>Deposit from the site.</h1>
+  <p class="pg-lede">Put USDG in and get sfIDX, your share of the vault, or take your share out, straight from your own wallet. This page only prepares the transaction; your wallet signs it, and the contract checks every limit again.</p>
+</section>
+
+<section class="vt">
+  <div class="vt-stats">
+    <div><dt>Vault NAV</dt><dd id="vtNav">—</dd></div>
+    <div><dt>NAV per sfIDX</dt><dd id="vtNps">—</dd></div>
+    <div><dt>Room left (25,000 cap)</dt><dd id="vtRoom">—</dd></div>
+    <div><dt>Prices</dt><dd id="vtFresh">—</dd></div>
+  </div>
+  <div class="vt-hold" id="vtHold"></div>
+
+  <div class="vt-grid">
+    <div class="vt-card">
+      <div class="vt-wallet" id="vtWallet">
+        <p>Connect a wallet on Robinhood Chain (OKX Wallet, MetaMask, Rabby and others).</p>
+        <div class="vt-wallets" id="vtWallets"></div>
+      </div>
+      <div class="vt-me" id="vtMe" hidden>
+        <div class="vt-acct"><span id="vtAddr"></span><button class="pg-link" type="button" id="vtOff">Disconnect</button></div>
+        <div class="vt-bal"><div><dt>Your USDG</dt><dd id="vtUsdg">—</dd></div><div><dt>Your sfIDX</dt><dd id="vtShares">—</dd></div><div><dt>Worth now</dt><dd id="vtWorth">—</dd></div></div>
+      </div>
+      <div class="vt-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-t="in">Deposit</button><button type="button" role="tab" aria-selected="false" data-t="out">Withdraw</button></div>
+
+      <form class="vt-form" id="vtIn">
+        <label for="vtAmt">USDG to deposit</label>
+        <div class="vt-amt"><input id="vtAmt" inputmode="decimal" placeholder="0.00" autocomplete="off"><button type="button" class="pg-link" id="vtMaxIn">Max</button></div>
+        <p class="vt-prev" id="vtPrevIn">Entry fee 0.3%, kept in the vault for the other holders.</p>
+        <button class="pg-btn wide" id="vtGoIn" type="submit" disabled>Connect a wallet first</button>
+      </form>
+
+      <form class="vt-form" id="vtOut" hidden>
+        <label for="vtSh">sfIDX to redeem</label>
+        <div class="vt-amt"><input id="vtSh" inputmode="decimal" placeholder="0.000000" autocomplete="off"><button type="button" class="pg-link" id="vtMaxOut">Max</button></div>
+        <div class="vt-how" role="radiogroup" aria-label="How to take it out">
+          <label><input type="radio" name="how" value="cash" checked> <span><b>As USDG</b><small>0.3% exit fee. Needs fresh prices and an open market.</small></span></label>
+          <label><input type="radio" name="how" value="kind"> <span><b>In kind</b><small>Your slice of every token the vault holds. No fee, always open.</small></span></label>
+        </div>
+        <p class="vt-prev" id="vtPrevOut"></p>
+        <button class="pg-btn wide" id="vtGoOut" type="submit" disabled>Connect a wallet first</button>
+      </form>
+      <p class="vt-msg" id="vtMsg" role="status" aria-live="polite"></p>
+    </div>
+
+    <aside class="vt-side">
+      <h3>Before you deposit</h3>
+      <ul>
+        <li>Launch caps: 25,000 USDG in the vault, 5,000 per address. Raised only through the 48 hour timelock.</li>
+        <li>The approval is for the amount you deposit, never unlimited.</li>
+        <li>sfIDX is your share of the vault. $FOIL is a separate community token and is not a share.</li>
+        <li>The contracts are verified on Sourcify and reviewed internally, with no third-party audit yet. Only put in what you can afford to lose.</li>
+        <li>Tokenized stocks are not available in every country. Check that you may hold them.</li>
+      </ul>
+      <h3>The contracts</h3>
+      <p class="vt-addr">IndexVault <a href="https://robinhoodchain.blockscout.com/address/0x6453477185A369732D9C9993f4D62c8bF48cddb8" target="_blank" rel="noopener">0x6453…cddb8</a></p>
+      <p class="vt-addr">USDG <a href="https://robinhoodchain.blockscout.com/token/0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168" target="_blank" rel="noopener">0x5fc5…d168</a></p>
+    </aside>
+  </div>
+</section>
+
+</main>
+<footer class="pg-foot"><p>Stockfoil v1.5 · Robinhood Chain mainnet · internally reviewed, no third-party audit yet. Nothing here is investment advice. $FOIL is the community token; it is not a share of the vault.</p><p><a href="/">Home</a> · <a href="/verify">Verify</a> · <a href="/build">Build</a> · <a href="/vault">Vault</a> · <a href="/app">Counting house</a> · <a href="https://x.com/stockfoil" target="_blank" rel="noopener">X</a> · <a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a></p></footer>
+<script src="ca.js?v=2"></script>
+<script src="vault.js?v=1"></script>
+</body>
+</html>

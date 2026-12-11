@@ -1,0 +1,39 @@
+<section class="pg-hero">
+  <p class="pg-kick">New in v1.5</p>
+  <h1>Match the halves.</h1>
+  <p class="pg-lede">A tally stick was split in two, so nobody could change the record later. Stockfoil does the same: every rebalance stores a hash of the clerks' reasoning on chain. Your browser re-hashes the published words and compares the two halves. No trust in us needed.</p>
+</section>
+
+<section class="vf">
+  <div class="vf-pick">
+    <label for="vfSel">Decision on chain</label>
+    <select id="vfSel" aria-label="Choose a decision"></select>
+    <button class="pg-btn" id="vfRun" type="button">Match the halves</button>
+  </div>
+
+  <ol class="vf-steps" id="vfSteps">
+    <li data-s="1"><span class="vf-n">1</span><div><b>Read the published reasoning</b><p id="vf1">The clerks' words for this cycle, from stockfoil.org/data/mainnet-cycles.json.</p></div></li>
+    <li data-s="2"><span class="vf-n">2</span><div><b>Hash it in your browser</b><p>SHA-256 of <code>{scenario, day, transcript}</code>, computed on this device.</p><code class="vf-hash" id="vf2">—</code></div></li>
+    <li data-s="3"><span class="vf-n">3</span><div><b>Read the half on chain</b><p id="vf3t">DecisionRegistry.get(id) on Robinhood Chain mainnet.</p><code class="vf-hash" id="vf3">—</code></div></li>
+    <li data-s="4"><span class="vf-n">4</span><div><b>Compare</b><p id="vf4">Two hashes, side by side.</p></div></li>
+  </ol>
+  <div class="vf-stamp" id="vfStamp" hidden></div>
+
+  <details class="vf-tamper" id="vfTamper">
+    <summary>Try to cheat: change one word of the reasoning</summary>
+    <p>Edit the Steward's words below, then match again. Change a single character and the hash changes completely, so the halves no longer match. That is why the record can't be rewritten after the fact.</p>
+    <textarea id="vfEdit" rows="6" spellcheck="false"></textarea>
+    <div class="vf-row"><button class="pg-btn ghost" type="button" id="vfCheat">Match with my edit</button><button class="pg-btn ghost" type="button" id="vfReset">Put the original back</button></div>
+  </details>
+
+  <details class="vf-diy">
+    <summary>Check it without this page</summary>
+<pre><code>curl -s https://stockfoil.org/data/mainnet-cycles.json | node -e '
+const d = JSON.parse(require("fs").readFileSync(0, "utf8")), c = require("crypto");
+for (const x of d.cycles) {
+  const transcript = x.transcript.filter((t) => t.clerk !== "IndexVault");
+  console.log(x.registryId, "0x" + c.createHash("sha256").update(JSON.stringify({ scenario: x.label, day: x.day, transcript })).digest("hex"));
+}'
+# then compare with DecisionRegistry.get(id) at 0xa7d1Ae16FEDDEE2f6a1Ba4d7f450dE259Fa5D243</code></pre>
+  </details>
+</section>

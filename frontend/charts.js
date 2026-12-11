@@ -104,7 +104,9 @@
   }));
   // search by ticker or company name; names outside the basket get a plain answer instead of an empty chart
   const q = $("chQ"), miss = $("chMiss");
-  const find = (v) => { const s = v.trim().toUpperCase(); if (!s) return null; return ORDER.find((k) => D.tickers[k] && k === s) || ORDER.find((k) => D.tickers[k] && (k.startsWith(s) || D.tickers[k].name.toUpperCase().includes(s))) || null; };
+  // best match first: exact ticker, ticker prefix, a word of the name that starts with it, then anywhere in the name
+  const find = (v) => { const s = v.trim().toUpperCase(); if (!s) return null; const ks = ORDER.filter((k) => D.tickers[k]), nm = (k) => D.tickers[k].name.toUpperCase();
+    return ks.find((k) => k === s) || ks.find((k) => k.startsWith(s)) || ks.find((k) => nm(k).split(/[\s-]+/).some((w) => w.startsWith(s))) || (s.length > 2 ? ks.find((k) => nm(k).includes(s)) : null) || null; };
   q.addEventListener("input", () => { if (!D) return; const f = find(q.value); miss.hidden = true; if (f && f !== sym) pick(f); });
   q.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !D) return; const f = find(q.value); if (f) { pick(f); miss.hidden = true; } else if (q.value.trim()) { miss.hidden = false; miss.textContent = `${q.value.trim().toUpperCase()} is not in the basket. The vault can hold: ${ORDER.filter((k) => D.tickers[k]).join(", ")}.`; } });
   if ("ResizeObserver" in window) new ResizeObserver(() => draw()).observe(cv.parentElement); else addEventListener("resize", draw);

@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import * as S from "./studio.mjs";
+import { vaultView, decisionView } from "./chain.mjs";
 
 const PORT = Number(process.env.STOCKFOIL_STUDIO_PORT || 5944);
 const ALLOWED = process.env.STOCKFOIL_ALLOWED_ORIGIN || "https://stockfoil.org";
@@ -43,6 +44,10 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache", "x-robots-tag": "noindex", "x-frame-options": "DENY", "referrer-policy": "no-referrer" }).end(readFileSync(PAGE));
     return;
   }
+  // public, read-only chain views
+  if (req.method === "GET" && url.pathname === "/api/chain/vault") { try { json(res, 200, await vaultView()); } catch (e) { json(res, e.status || 502, { error: e.shortMessage || e.message }); } return; }
+  const dm = req.method === "GET" && url.pathname.match(/^\/api\/chain\/decision\/(\d{1,6})$/);
+  if (dm) { try { json(res, 200, await decisionView(Number(dm[1]))); } catch (e) { json(res, e.status || 502, { error: e.shortMessage || e.message }); } return; }
   const r = routes.find(([m, p]) => m === req.method && p === url.pathname);
   if (!r) { res.writeHead(404).end("not found"); return; }
   let body = {};
