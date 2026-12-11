@@ -405,3 +405,22 @@ a.band-tag { text-decoration: none; }
 .sectors dd { margin: 4px 0 0; font-size: 14px; }
 @media (max-width: 900px) { .inside { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 600px) { .sectors { grid-template-columns: 1fr; } .sectors div { border-right: 0; } .sectors div:nth-last-child(2) { border-bottom: 1px solid var(--line-2); } }
+
+/* $FOIL contract address chip in the top bar (filled by ca.js from /api/token) */
+.cachip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 5px 0 14px; border-radius: 999px; color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(16px); font: 400 12.5px var(--mono, "Space Mono", monospace); white-space: nowrap; }
+.cachip .ca-k { opacity: .7; }
+.navright .cachip code, .cachip code { font: inherit; background: none; padding: 0; color: inherit; border: 0; border-radius: 0; box-shadow: none; }
+.cachip.soon { padding-right: 14px; }
+.cachip.soon code { opacity: .85; }
+.cachip .ca-copy { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; transition: background-color .15s, transform .12s; }
+.cachip .ca-copy:hover { background: rgba(255, 255, 255, .28); }
+.cachip .ca-copy:active { transform: scale(.92); }
+.cachip .ca-copy svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; grid-area: 1 / 1; }
+.cachip .ca-copy .tick, .cachip .ca-copy.ok svg:first-child { display: none; }
+.cachip .ca-copy.ok .tick { display: block; }
+.cachip .ca-buy { height: 30px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; background: #fff; color: #0a0a0a; text-decoration: none; font: 500 13px var(--sans, "Space Grotesk", sans-serif); transition: transform .12s; }
+.cachip .ca-buy:active { transform: scale(.96); }
+.cachip [hidden] { display: none; }
+@media (max-width: 1100px) { .navright .iconbtn { display: none; } }
+@media (max-width: 600px) { .cachip { height: 36px; } }
+@media (max-width: 420px) { .cachip .ca-k { display: none; } .cachip { padding-left: 12px; gap: 6px; } }

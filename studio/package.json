@@ -1,0 +1,11 @@
+{
+  "name": "stockfoil-studio",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Owner panel for stockfoil.org: the $FOIL contract address in the top bar, and manual buyback-and-burn.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ethers": "6.13.4" }
+}

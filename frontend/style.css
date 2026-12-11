@@ -337,3 +337,17 @@ a.pill { text-decoration: none; color: var(--green, #18a862); border-color: curr
 /* dropdowns: no heavy outline when picked with the mouse; a soft ring keeps keyboard focus visible */
 .field select:focus, .sl select:focus { outline: none; }
 .field select:focus-visible, .sl select:focus-visible { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 3px rgba(17, 17, 17, .08); }
+
+/* $FOIL contract address chip in the header (filled by ca.js from /api/token) */
+.cachip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 3px 0 10px; border: 1px solid var(--line); border-radius: 999px; font: 400 12px var(--mono); color: var(--ink); white-space: nowrap; background: var(--paper); }
+.cachip .ca-k { color: var(--ink-2); }
+.cachip code { font: inherit; background: none; padding: 0; }
+.cachip.soon { padding-right: 10px; color: var(--ink-2); }
+.cachip .ca-copy { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sheet-2); cursor: pointer; transition: background-color .15s, transform .12s; }
+.cachip .ca-copy:hover { background: var(--line); }
+.cachip .ca-copy:active { transform: scale(.92); }
+.cachip .ca-copy svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; grid-area: 1 / 1; }
+.cachip .ca-copy .tick, .cachip .ca-copy.ok svg:first-child { display: none; }
+.cachip .ca-copy.ok .tick { display: block; color: var(--ok); }
+.cachip .ca-buy { height: 24px; display: inline-flex; align-items: center; padding: 0 10px; border-radius: 999px; background: var(--ink); color: #fff; text-decoration: none; font: 500 12px var(--sans); }
+.cachip [hidden] { display: none; }

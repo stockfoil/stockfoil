@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stockfoil studio</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fff;--sheet:#fafaf8;--sheet-2:#f2f2ef;--ink:#111;--ink-2:#5c5c5a;--line:#e2e2de;--ok:#18a862;--ok-soft:#e3f5ea;--stop:#c0392b;--stop-soft:#fbe7e4;--sage:#95aba7;
+ --display:"DM Sans",system-ui,sans-serif;--sans:"Space Grotesk",system-ui,sans-serif;--mono:"Space Mono",ui-monospace,monospace;color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;background:var(--sheet);color:var(--ink);font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--ink)}button,input{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:10px;font:500 20px var(--display);letter-spacing:-.03em;color:var(--ink);text-decoration:none}.logo img{width:28px;height:28px}
+.tag{font:400 12px var(--mono);color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--paper)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:22px;margin-bottom:14px}
+h2{margin:0 0 4px;font:500 22px var(--display);letter-spacing:-.03em}.sub{margin:0 0 14px;color:var(--ink-2);font-size:14px;max-width:68ch}
+label{display:block;font-size:13px;color:var(--ink-2);margin:12px 0 6px}
+input{width:100%;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:11px 12px;outline:0;font:400 13.5px var(--mono)}input:focus{border-color:var(--ink);background:var(--paper)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:160px}.row>.fit{flex:0 0 auto;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:999px;background:var(--ink);color:#fff;font-weight:500;cursor:pointer;white-space:nowrap;transition:transform .12s,background-color .15s}
+.btn:hover{background:#2a2a2a}.btn:active{transform:scale(.97)}.btn.ghost{background:var(--paper);color:var(--ink);border-color:var(--line)}.btn.ghost:hover{border-color:var(--ink)}
+.btn.burn{background:var(--stop);border-color:var(--stop)}.btn.burn:hover{background:#a63024}
+.btn:disabled{opacity:.45;cursor:default;transform:none}.btn:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:4px 0 4px}.kv div{border:1px solid var(--line);border-radius:6px;padding:11px 13px;background:var(--sheet)}
+.kv b{display:block;font:400 14px var(--mono);word-break:break-all}.kv span{font-size:12.5px;color:var(--ink-2)}
+.msg{font:400 12.5px var(--mono);margin-top:10px;min-height:18px;word-break:break-word}.msg.ok{color:var(--ok)}.msg.bad{color:var(--stop)}
+table{width:100%;border-collapse:collapse;font:400 12px var(--mono)}td,th{padding:8px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--ink-2);font-weight:400}
+.st{padding:1px 8px;border-radius:999px;border:1px solid var(--line)}.st.done{color:var(--ok);background:var(--ok-soft);border-color:transparent}.st.failed{color:var(--stop);background:var(--stop-soft);border-color:transparent}
+.scroll{overflow-x:auto}
+#gate{max-width:420px;margin:12vh auto 0}
+.note{font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.preview{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:6px;background:var(--sage)}
+.preview .chip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 12px;border-radius:999px;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);font:400 12.5px var(--mono)}
+.preview .chip i{font-style:normal;opacity:.75}.preview .chip em{font-style:normal;background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;font:500 12.5px var(--sans)}
+.preview small{color:#fff;opacity:.85}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="wrap">
+<header><a class="logo" href="/"><img src="/assets/logo-mark.svg" alt="">stockfoil</a><span class="tag">studio · owner only</span></header>
+<div id="gate" class="card"><h2>Studio</h2><p class="sub">Owner only. The key is in <code>/opt/stockfoil/studio-data/secrets.json</code> on the server.</p>
+<form id="gf"><label for="key">Studio key</label><input id="key" type="password" autocomplete="current-password"><div style="margin-top:14px"><button class="btn">Unlock</button></div><div class="msg bad" id="gm"></div></form></div>
+
+<div id="app" hidden>
+  <section class="card"><h2>Token</h2><p class="sub">Save the $FOIL contract address and it appears in the top bar of stockfoil.org and the counting house within a minute, with a copy button and a Buy link. Leave it empty to hide it again.</p>
+    <form id="tf"><div class="row"><div style="flex:3"><label for="ca">Contract address</label><input id="ca" placeholder="0x…" spellcheck="false"></div><div><label for="sym">Ticker</label><input id="sym" maxlength="13"></div></div>
+    <label for="buy">Buy link (optional; empty = the Pons launch page)</label><input id="buy" placeholder="https://ponsfamily.com/launchpad/0x…" spellcheck="false">
+    <div class="preview" aria-hidden="true"><small>Top bar preview</small><span class="chip"><i>CA</i><span id="pv">Coming soon</span><em>Buy</em></span></div>
+    <div style="margin-top:14px"><button class="btn">Save token</button></div><div class="msg" id="tm"></div></form></section>
+
+  <section class="card"><h2>Buyback wallet</h2><p class="sub">Use a fresh wallet that only holds the ETH for buybacks and the supply you want to burn. The key is encrypted on the server and never shown again. Never paste the vault admin wallet or the clerks' executor key.</p>
+    <div class="kv" id="wkv"></div>
+    <form id="wf"><label for="pk">Private key of the buyback wallet</label><input id="pk" type="password" autocomplete="off" spellcheck="false" placeholder="0x…">
+    <div class="row" style="margin-top:14px"><div class="fit"><button class="btn">Save wallet</button></div><div class="fit"><button class="btn ghost" type="button" id="wrm">Remove wallet</button></div></div><div class="msg" id="wm"></div></form></section>
+
+  <section class="card"><h2>Buy back and burn</h2><p class="sub">Enter dollars. The studio pays the matching ETH at the live price, buys $FOIL (Pons curve before graduation, Uniswap v4 after), then sends exactly what it bought to the dead address. Two real transactions.</p>
+    <div class="kv" id="bkv"></div>
+    <form id="bf"><div class="row"><div><label for="usd">Dollars to spend</label><input id="usd" inputmode="decimal" placeholder="10"></div><div class="fit"><button class="btn burn" id="bgo">Buy back and burn</button></div></div><div class="note" id="bq"></div><div class="msg" id="bm"></div></form></section>
+
+  <section class="card"><h2>Burn supply</h2><p class="sub">Burns tokens the wallet already holds, with no buy. Send the supply to the wallet first, then enter a dollar amount or press Max to burn all of it. One real transaction. This is the button for the "100% of the dev supply burned" post.</p>
+    <div class="kv" id="skv"></div>
+    <form id="sf"><div class="row"><div><label for="susd">Dollars of supply to burn</label><input id="susd" inputmode="decimal" placeholder="25"></div><div class="fit"><button class="btn ghost" type="button" id="smax">Max</button></div><div class="fit"><button class="btn burn" id="sgo">Burn supply</button></div></div><div class="note" id="sq"></div><div class="msg" id="sm"></div></form>
+    <p class="note">Recovery: if a buyback bought but did not burn, <button class="btn ghost" type="button" id="held" style="min-height:34px;padding:0 14px;font-size:13px">burn what the wallet holds</button></p></section>
+
+  <section class="card"><h2>History</h2><p class="sub">Every step is saved before the next wait, so a restart never loses a hash. Finished burns are public at /api/token.</p><div class="scroll"><table id="ht"></table></div></section>
+  <section class="card"><h2>Log</h2><div class="scroll"><table id="lt"></table></div></section>
+</div>
+</div>
+<script>
+const $=(i)=>document.getElementById(i),esc=(s)=>String(s??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let KEY="",S=null;try{KEY=sessionStorage.sfStudioKey||""}catch{}
+const api=async(p,o={})=>{const r=await fetch("/api/studio"+p,{...o,headers:{"x-studio-key":KEY,"content-type":"application/json"}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Request failed"),{status:r.status});return j};
+const say=(id,t,ok)=>{const m=$(id);m.textContent=t;m.className="msg "+(ok?"ok":"bad")};
+const usd=(v)=>v==null?"—":"$"+Number(v).toLocaleString("en-US",{maximumFractionDigits:2});
+const num=(v,d=4)=>v==null?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:d});
+const tx=(h)=>h?`<a href="${S.explorer}/tx/${esc(h)}" target="_blank" rel="noopener">${esc(h.slice(0,10))}…</a>`:"—";
+const tiles=(rows)=>rows.map(([b,s])=>`<div><b>${esc(b)}</b><span>${s}</span></div>`).join("");
+function preview(){const c=$("ca").value.trim();$("pv").textContent=/^0x[0-9a-fA-F]{40}$/.test(c)?c.slice(0,6)+"…"+c.slice(-4):"Coming soon"}
+function render(){const c=S.config,sym=" $"+esc(c.symbol);
+ for(const [id,v] of [["ca",c.ca],["sym",c.symbol],["buy",c.buy]])if(document.activeElement!==$(id))$(id).value=v||"";preview();
+ $("wkv").innerHTML=S.wallet?tiles([[S.wallet,"buyback wallet"],[num(S.walletEth,5)+" ETH","balance"],[num(S.spendableEth,5)+" ETH","spendable (gas kept back)"],[S.tokenBal!=null?num(S.tokenBal,0)+sym:"—","$FOIL held"]]):tiles([["none","no wallet saved yet"]]);
+ $("bkv").innerHTML=tiles([[usd(S.spendableUsd),"the wallet can spend"],[num(S.totals.bought,0)+sym,"burned by buybacks"],[`${num(S.totals.boughtEth,4)} ETH`+(S.ethUsd?` (≈ ${usd(Number(S.totals.boughtEth)*S.ethUsd)} now)`:""),"spent on buybacks"],[`${usd(S.todayUsd)} of ${usd(S.dayUsd)}`,"used in the last 24 h"],[usd(S.maxUsd),"max per buyback"],[S.onPons===false?"not on Pons":S.phase==null?"—":S.phase===0?"Pons curve":"Uniswap v4","where it buys"]]);
+ $("skv").innerHTML=tiles([[S.tokenBal!=null?num(S.tokenBal,0)+sym:"—","in the wallet"],[usd(S.tokenBalUsd),"worth now"],[S.tokenPriceUsd?"$"+Number(S.tokenPriceUsd).toPrecision(3):"—","price per token"],[num(S.totals.supply,0)+sym,"burned from supply"]]);
+ quote(); if(S.error)say("bm","Chain read failed: "+S.error,false);
+ $("ht").innerHTML="<tr><th>when (UTC)</th><th>type</th><th>status</th><th>dollars</th><th>burned</th><th>buy</th><th>burn</th></tr>"+(S.history.map(h=>`<tr><td>${esc(h.t.slice(0,16).replace("T"," "))}</td><td>${esc(h.kind||"buyback")}</td><td><span class="st ${esc(h.status)}">${esc(h.status)}</span></td><td>${h.usd!=null?usd(h.usd):"—"}</td><td>${h.burned?num(h.burned,0):"—"}</td><td>${tx(h.buyTx)}</td><td>${tx(h.burnTx)}</td></tr>`).join("")||'<tr><td colspan="7" style="color:var(--ink-2)">No burns yet.</td></tr>');
+ $("lt").innerHTML=S.logs.map(l=>`<tr><td style="white-space:nowrap">${esc(l.t.slice(5,19).replace("T"," "))}</td><td style="color:${l.level==="error"?"var(--stop)":l.level==="ok"?"var(--ok)":"var(--ink-2)"}">${esc(l.level)}</td><td>${esc(l.text)}</td></tr>`).join("")||'<tr><td style="color:var(--ink-2)">Nothing yet.</td></tr>';}
+async function load(){S=await api("/status");render()}
+async function enter(){try{await load();$("gate").hidden=true;$("app").hidden=false;setInterval(()=>load().catch(()=>{}),20000)}catch(e){try{sessionStorage.removeItem("sfStudioKey")}catch{};$("gm").textContent=e.message}}
+$("gf").onsubmit=(e)=>{e.preventDefault();KEY=$("key").value.trim();try{sessionStorage.sfStudioKey=KEY}catch{};enter()};if(KEY)enter();
+$("ca").oninput=preview;
+$("tf").onsubmit=async(e)=>{e.preventDefault();try{const r=await api("/token",{method:"POST",body:JSON.stringify({ca:$("ca").value.trim(),symbol:$("sym").value.trim(),buy:$("buy").value.trim()})});say("tm",r.warn||(r.config.ca?"Saved. The CA shows in the site's top bar within a minute.":"Saved. The CA is hidden on the site."),!r.warn);load()}catch(x){say("tm",x.message,false)}};
+$("wf").onsubmit=async(e)=>{e.preventDefault();const pk=$("pk").value.trim();$("pk").value="";try{const r=await api("/wallet",{method:"POST",body:JSON.stringify({privateKey:pk})});say("wm","Saved: "+r.address,true);load()}catch(x){say("wm",x.message,false)}};
+$("wrm").onclick=async()=>{if(!confirm("Remove the buyback wallet key from the server?"))return;try{await api("/wallet",{method:"DELETE"});say("wm","Removed.",true);load()}catch(x){say("wm",x.message,false)}};
+let MAXED=false;
+function quote(){if(!S)return;const b=+$("usd").value,s=$("susd").value.trim(),sym=S.config.symbol;
+ $("bq").textContent=b>0&&S.ethUsd?`≈ ${(b/S.ethUsd).toFixed(6)} ETH at $${Math.round(S.ethUsd).toLocaleString("en-US")} per ETH`:"";
+ $("sq").textContent=MAXED&&S.tokenBal?`All ${num(S.tokenBal,0)} $${sym} in the wallet (≈ ${usd(S.tokenBalUsd)})`:(+s>0&&S.tokenPriceUsd?`≈ ${num(+s/S.tokenPriceUsd,0)} $${sym}`:"")}
+$("usd").oninput=quote;$("susd").oninput=()=>{MAXED=false;quote()};
+$("smax").onclick=()=>{MAXED=true;$("susd").value=S&&S.tokenBalUsd!=null?String(S.tokenBalUsd):"";quote()};
+$("bf").onsubmit=async(e)=>{e.preventDefault();const u=$("usd").value.trim();if(!u)return;if(!confirm(`Spend $${u} of ETH on $${S.config.symbol} and burn everything it buys? This sends two real transactions.`))return;const b=$("bgo");b.disabled=true;b.textContent="Working…";say("bm","Buying, then burning. Keep this tab open.",true);
+ try{const r=await api("/buyback",{method:"POST",body:JSON.stringify({usd:u})});say("bm",`Burned ${num(r.burned,0)} $${S.config.symbol} for $${r.usd}. Buy ${r.buyTx.slice(0,10)}…, burn ${r.burnTx.slice(0,10)}…`,true);$("usd").value=""}catch(x){say("bm",x.message,false)}finally{b.disabled=false;b.textContent="Buy back and burn";load()}};
+$("sf").onsubmit=async(e)=>{e.preventDefault();const u=MAXED?"max":$("susd").value.trim();if(!u)return;const what=MAXED?`ALL ${num(S.tokenBal,0)} $${S.config.symbol} in the wallet`:`$${u} of $${S.config.symbol}`;
+ if(!confirm(`Burn ${what} from supply? Tokens sent to the dead address can never come back.`))return;if(MAXED&&!confirm("Last check: burn everything the wallet holds?"))return;
+ const b=$("sgo");b.disabled=true;b.textContent="Burning…";say("sm","Burning. Keep this tab open.",true);
+ try{const r=await api("/supply",{method:"POST",body:JSON.stringify({usd:u})});say("sm",`Burned ${num(r.burned,0)} $${S.config.symbol} (≈ $${r.usd}). Tx ${r.burnTx.slice(0,10)}…`,true);$("susd").value="";MAXED=false}catch(x){say("sm",x.message,false)}finally{b.disabled=false;b.textContent="Burn supply";load()}};
+$("held").onclick=async()=>{if(!confirm("Burn every token the wallet holds?"))return;try{const r=await api("/burn-held",{method:"POST"});say("bm",`Burned ${num(r.burned,0)} held tokens.`,true)}catch(x){say("bm",x.message,false)}load()};
+</script></body></html>

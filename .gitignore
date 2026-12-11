@@ -17,3 +17,6 @@ konten-x/
 brand/_old/
 konten-x.zip
 *.zip
+
+# studio runtime data (keys, encrypted wallet, history)
+studio/data/
