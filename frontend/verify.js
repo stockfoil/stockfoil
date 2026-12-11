@@ -48,4 +48,11 @@
     $("vfSel").innerHTML = cycles.map((c, i) => `<option value="${i}">#${c.registryId} · ${(c.recordedAt || "").slice(0, 10)} · ${c.verdict}</option>`).join("");
     choose(0); run();
   }).catch(() => { $("vfSel").innerHTML = "<option>Could not load the log</option>"; });
+  // the laws, tested on mainnet: law-breaking rebalances that reverted on chain (data/laws.json, written by agents/src/lawproof.ts)
+  fetch("data/laws.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    const t = d && (d.tests || []).filter((x) => x.status === "reverted"); if (!t || !t.length) return;
+    const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    $("lawList").innerHTML = t.map((x) => `<li><div class="vf-law"><b>${esc(x.law)}</b><span>Tried to ${esc(x.attempted)}.</span></div><div class="vf-rev"><span class="vf-x">Reverted</span><code>${esc(x.revert)}</code><a href="${esc(d.explorer)}/tx/${esc(x.tx)}" target="_blank" rel="noopener">${esc(x.tx.slice(0, 10))}… · block ${x.block}</a></div></li>`).join("");
+    $("laws").hidden = false;
+  }).catch(() => {});
 })();

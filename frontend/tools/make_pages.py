@@ -32,7 +32,7 @@ def shell(key, body, script):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="pages.css?v=3">
+<link rel="stylesheet" href="pages.css?v=4">
 </head>
 <body class="pg pg-{key}">
 <header class="pg-top">
@@ -48,7 +48,7 @@ def shell(key, body, script):
 </main>
 <footer class="pg-foot"><p>Stockfoil v1.5 · Robinhood Chain mainnet · internally reviewed, no third-party audit yet. Nothing here is investment advice. $FOIL is the community token; it is not a share of the vault.</p><p><a href="/">Home</a> · <a href="/verify">Verify</a> · <a href="/build">Build</a> · <a href="/vault">Vault</a> · <a href="/app">Counting house</a> · <a href="https://x.com/stockfoil" target="_blank" rel="noopener">X</a> · <a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a></p></footer>
 <script src="ca.js?v=2"></script>
-<script src="{script}?v=1"></script>
+<script src="{script}?v=2"></script>
 </body>
 </html>
 '''
