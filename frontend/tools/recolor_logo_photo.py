@@ -39,7 +39,7 @@ rgb = leather * (1 - g[..., None]) + metal * g[..., None]
 img = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
 
 # avatar: square crop centred on the mark
-cx, cy, half = 368, 550, 330
+cx, cy, half = 368, 550, int(__import__("os").environ.get("AVATAR_HALF", 262))   # smaller half = closer crop (was 330)
 av = img.crop((cx - half, cy - half, cx + half, cy + half)).resize((1000, 1000), Image.LANCZOS)
 av.save(out / "x-avatar-1000.png"); av.resize((400, 400), Image.LANCZOS).save(out / "x-avatar-400.png")
 av.resize((600, 600), Image.LANCZOS).save(out / "x-avatar-600.jpg", quality=92)
