@@ -38,7 +38,7 @@ contract DeployMainnet is Script {
         address executor = vm.envAddress("EXECUTOR");
         address guardian = vm.envOr("GUARDIAN", me);
         require(executor != me && executor != address(0), "EXECUTOR must be a separate key");
-        ConfigureMainnet.Asset[8] memory a = new ConfigureMainnet().assets();
+        ConfigureMainnet.Asset[12] memory a = new ConfigureMainnet().assets();
 
         vm.startBroadcast(me);
         // the timelock starts with no delay so this script can hand it ownership, then locks itself to 48 h
@@ -57,6 +57,7 @@ contract DeployMainnet is Script {
         }
         o.guard.setAdapter(address(o.dex), true);
         o.guard.setFreshAge(a[7].token, 26 hours); // SGOV: its feed prints once a day and the fund barely moves
+        require(keccak256(bytes(a[7].sym)) == keccak256("SGOV"), "SGOV slot");
 
         // hand everything to the timelock (Ownable2Step: transfer, then the timelock accepts)
         o.guard.transferOwnership(address(o.timelock));

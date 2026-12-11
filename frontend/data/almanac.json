@@ -1,19 +1,23 @@
 {
-  "generatedAt": "2026-12-11T02:27:59.164Z",
+  "generatedAt": "2026-12-11T02:37:47.769Z",
   "model": "claude-opus-5-5",
   "lean": "bearish",
   "riskScore": 0.64,
   "label": "risk-off",
-  "bias": "Lean away from long-duration growth (software, semiconductors); modest tilt toward financials and the T-bill sleeve",
-  "read": "The Fed hiked 25bp to 4.00-4.25% on 2026-12-09 by a unanimous 12-0 vote. Headline inflation is running at 3.7% y/y, so policy is tightening into a 10-year yield near 4.9%, which argues for trimming equity risk and parking more in T-bills, which now yield more. The economy is not cracking: unemployment fell to 4.0%, headline CPI dipped month-on-month and the 10-year eased 9bp on decision day. That makes this a moderate risk-off lean, not a full de-risk. The December projections' content and market reaction beyond yields are not in the data, so treat the lean as provisional.",
+  "bias": "Lean toward T-bills (SGOV) and away from long-duration, high-multiple semiconductors while policy is tightening and the 10-year sits near 5%",
+  "toward": [
+    "T-bills"
+  ],
+  "awayFrom": [
+    "semiconductors"
+  ],
+  "read": "The Fed raised rates by 25bp to 4.00-4.25% on 2026-12-09 in a 12-0 vote, and the 10-year yield is near 4.9-5.0%. That combination works against equity valuations, most of all the richly priced semiconductor names, while the T-bill sleeve now earns about 4%. Offsets keep this from being a strong call: the jobless rate fell to 4.0%, core CPI is 2.9% year on year, the headline CPI index dipped in November, and yields fell after the decision. So trim risk modestly toward SGOV rather than de-risk hard.",
   "keyFacts": [
-    "Federal Reserve, 2026-12-09: FOMC raised target range 1/4 pt to 4-4.25%, 12-0 vote (supersedes FRED FEDFUNDS 3.88% for Nov)",
-    "FRED CPIAUCSL Nov 2026: headline CPI +3.7% y/y; index 337.196 vs 337.476 prior (monthly decline)",
-    "FRED CPILFESL Nov 2026: core CPI +2.9% y/y; index 340.732 vs 339.9 prior (~0.24% m/m)",
-    "FRED DGS10 2026-12-09: 4.92% vs 5.01% prior; DGS2 4.78% vs 4.83% (curve modestly positive, ~14bp)",
-    "FRED UNRATE Nov 2026: 4.0% vs 4.1% prior",
-    "Federal Reserve, 2026-12-10: final rules modernizing bank regulatory capital framework (contents not provided)",
-    "Federal Reserve, 2026-12-09: December SEP released, but projection details not included in data"
+    "Federal Reserve FOMC statement, 2026-12-09: target range raised 1/4 point to 4-4.25%, 12-0 vote (supersedes FRED FEDFUNDS 3.88% for Nov 2026)",
+    "FRED DGS10 4.92% on 2026-12-09 (prev 5.01%); DGS2 4.78% (prev 4.83%)",
+    "FRED CPIAUCSL Nov 2026: 3.7% YoY; index 337.196 vs 337.476 prior month",
+    "FRED CPILFESL Nov 2026: core CPI 2.9% YoY, index up to 340.732 from 339.9",
+    "FRED UNRATE Nov 2026: 4.0% (prev 4.1%)"
   ],
   "macro": {
     "source": "FRED (St. Louis Fed)",

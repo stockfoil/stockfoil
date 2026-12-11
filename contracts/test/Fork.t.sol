@@ -104,7 +104,7 @@ contract ForkConfigTest is Test {
         if (bytes(rpc).length == 0) return;
         vm.createSelectFork(rpc);
         ConfigureMainnet cfg = new ConfigureMainnet();
-        ConfigureMainnet.Asset[8] memory a = cfg.assets();
+        ConfigureMainnet.Asset[12] memory a = cfg.assets();
         GuardrailController guard = new GuardrailController(address(this), address(this), AggregatorV3Interface(address(0)));
         for (uint256 i; i < a.length; ++i) {
             assertGt(a[i].token.code.length, 0, a[i].sym);
@@ -129,7 +129,7 @@ contract ForkDeployTest is Test {
         address admin = address(this); // the script's signer
         assertEq(o.vault.executor(), clerks);
         assertEq(o.guard.guardian(), admin);
-        assertEq(o.guard.assets().length, 8);
+        assertEq(o.guard.assets().length, 12);
         assertEq(o.vault.depositCap(), 25_000e6);
         // the admin key alone can no longer change anything...
         vm.prank(admin);

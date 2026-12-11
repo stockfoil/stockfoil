@@ -383,3 +383,11 @@ a.band-tag { text-decoration: none; }
 .alm-facts li { padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px; color: var(--mute); }
 @media (max-width: 900px) { .alm { grid-template-columns: 1fr; gap: 36px; } }
 @media (min-width: 901px) { .alm-lean { position: sticky; top: 90px; } }
+.alm-scope { font-size: 13.5px; color: var(--mute); margin-top: 14px; max-width: 34em; }
+.alm-scope b { color: var(--text); font-weight: 500; }
+.alm-tilt { display: grid; gap: 8px; margin-top: 14px; }
+.alm-tilt .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.alm-tilt .h { font: 400 11.5px var(--mono); color: var(--mute-2); min-width: 120px; }
+.alm-tilt .tk { font: 400 12.5px var(--mono); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); }
+.alm-tilt .away .tk { color: #b3402f; border-color: #f1c6bf; background: #fdf3f1; }
+.alm-tilt .toward .tk { color: #127a48; border-color: #bfe6d1; background: #f1fbf5; }

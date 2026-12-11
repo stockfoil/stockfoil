@@ -27,7 +27,7 @@ function fakeLlm(answers: Record<string, unknown[]>): Llm & { calls: Record<stri
     },
   };
 }
-const macro = { riskScore: 0.7, label: "risk-off", bias: "underweight semiconductors", read: "Core inflation re-accelerated.", keyFacts: ["CPILFESL +3.4% y/y (2026-11)"] };
+const macro = { riskScore: 0.7, label: "risk-off", bias: "underweight semiconductors", toward: ["T-bills"], awayFrom: ["semiconductors"], read: "Core inflation re-accelerated.", keyFacts: ["CPILFESL +3.4% y/y (2026-11)"] };
 const quant = { signals: [{ sym: "NVDA", momentum: "negative", volatility: "elevated" }], read: "Volatility rising; basket moving together." };
 
 async function vault() {

@@ -224,7 +224,17 @@
       $("#almDot").style.left = `${Math.max(0, Math.min(1, a.riskScore)) * 100}%`;
       txt("#almScore", `Risk score ${a.riskScore.toFixed(2)} of 1 · ${a.label}`);
       txt("#almRead", a.read);
-      txt("#almBias", `Sector tilt: ${a.bias.replace(/^lean\s+/i, "")}`);
+      txt("#almBias", `In its words: ${a.bias.replace(/^lean\s+/i, "")}`);
+      // which of the vault's names the lean points away from or toward
+      const MAP = { semiconductors: ["NVDA", "AMD", "MU"], software: ["MSFT"], hardware: ["AAPL"], consumer: ["AMZN", "TSLA"], communication: ["GOOGL", "META"], "broad market": ["SPY", "QQQ"], "T-bills": ["SGOV"] };
+      const tilt = $("#almTilt");
+      for (const [key, label, cls] of [["awayFrom", "Leans away from", "away"], ["toward", "Leans toward", "toward"]]) {
+        const secs = (a[key] || []).filter((x) => MAP[x]); if (!secs.length) continue;
+        const row = document.createElement("div"); row.className = `row ${cls}`;
+        const h = document.createElement("span"); h.className = "h"; h.textContent = label; row.append(h);
+        for (const sct of secs) for (const t of MAP[sct]) { const c = document.createElement("span"); c.className = "tk"; c.textContent = t; c.title = sct; row.append(c); }
+        tilt.append(row);
+      }
       txt("#almWhen", `Updated ${new Date(a.generatedAt).toISOString().slice(0, 16).replace("T", " ")} UTC.`);
       const fred = $("#almFred");
       for (const s of (a.macro && a.macro.series) || []) {

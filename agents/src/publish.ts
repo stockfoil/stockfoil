@@ -56,13 +56,13 @@ export function writePublicLog(stateFile: string, outFile: string, chain?: OnCha
 }
 
 /** The Almanac's public panel: its lean, its read, the FRED numbers and every outside item it was given, with links. */
-export function writeAlmanac(outFile: string, a: { report: { riskScore: number; label: string; bias: string; read: string; keyFacts: string[] }; macro: { source: string; asOf: string; series: Record<string, { label: string; latest: string; value: number; yoyPct?: number }> } | null; news: { source: string; date: string; title: string; url: string; ticker?: string; detail?: string }[] }, model: string) {
+export function writeAlmanac(outFile: string, a: { report: { riskScore: number; label: string; bias: string; read: string; keyFacts: string[]; toward?: string[]; awayFrom?: string[] }; macro: { source: string; asOf: string; series: Record<string, { label: string; latest: string; value: number; yoyPct?: number }> } | null; news: { source: string; date: string; title: string; url: string; ticker?: string; detail?: string }[] }, model: string) {
   mkdirSync(dirname(outFile), { recursive: true });
   const safeUrl = (u: string) => (/^https:\/\//.test(u) ? u : null);
   const out = {
     generatedAt: new Date().toISOString(), model,
     lean: a.report.riskScore <= 0.4 ? "bullish" : a.report.riskScore >= 0.6 ? "bearish" : "neutral",
-    riskScore: a.report.riskScore, label: a.report.label, bias: a.report.bias, read: a.report.read, keyFacts: a.report.keyFacts,
+    riskScore: a.report.riskScore, label: a.report.label, bias: a.report.bias, toward: a.report.toward ?? [], awayFrom: a.report.awayFrom ?? [], read: a.report.read, keyFacts: a.report.keyFacts,
     macro: a.macro ? { source: a.macro.source, series: Object.entries(a.macro.series).map(([id, x]) => ({ id, label: x.label, date: x.latest, value: x.value, yoyPct: x.yoyPct ?? null })) } : null,
     news: a.news.map((n) => ({ source: n.source, date: n.date, title: n.title, ticker: n.ticker ?? null, detail: n.detail ?? null, url: safeUrl(n.url) })),
   };
