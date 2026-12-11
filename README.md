@@ -4,7 +4,7 @@
 
 An index vault on Robinhood Chain. Four AI clerks (Almanac/Macro, Measurer/Quant, Steward/Portfolio Manager, Warden/Risk) propose rebalances; the contract decides what is allowed and notches every rebalance on chain.
 
-[stockfoil.org](https://stockfoil.org) · [npm: stockfoil-mcp](https://www.npmjs.com/package/stockfoil-mcp) · X (coming soon)
+[stockfoil.org](https://stockfoil.org) · [npm: stockfoil-mcp](https://www.npmjs.com/package/stockfoil-mcp) · [X: @stockfoil](https://x.com/stockfoil)
 
 > Prototype. The contracts are tested but **not audited**. Nothing here is an offer or investment advice; stock tokens on Robinhood Chain aren't available in every country.
 

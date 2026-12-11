@@ -5,7 +5,7 @@
 | Field | Text |
 |---|---|
 | Name | Stockfoil |
-| Handle (suggested) | @stockfoil |
+| Handle | [@stockfoil](https://x.com/stockfoil) |
 | Location | United States |
 | Website | stockfoil.org |
 
@@ -23,9 +23,9 @@
 
     Almanac reads the macro. Measurer reads the prices. Steward proposes. Warden trims or holds.
 
-    The contract checks every limit again and notches every rebalance on chain: no stock above 15%, at most 5% sold a day, every fill within 1% of Chainlink.
+    The contract checks every limit again and notches every rebalance on chain: no stock above 15%, at most 5% sold a day, every fill within 0.5% of Chainlink.
 
-    Prototype. Not deployed, not audited.
+    Live on Robinhood Chain mainnet. Internally reviewed, no third-party audit yet.
     stockfoil.org
 
 ## GitHub (stockfoil-dev / stockfoil org)
