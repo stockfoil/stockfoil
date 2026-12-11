@@ -39,10 +39,15 @@ rgb = leather * (1 - g[..., None]) + metal * g[..., None]
 img = Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8))
 
 # avatar: square crop centred on the mark
-cx, cy, half = 368, 550, int(__import__("os").environ.get("AVATAR_HALF", 262))   # smaller half = closer crop (was 330)
+cx, cy, half = 368, 550, int(__import__("os").environ.get("AVATAR_HALF", 240))   # smaller half = closer crop; 240 keeps the capital inside a circle
 av = img.crop((cx - half, cy - half, cx + half, cy + half)).resize((1000, 1000), Image.LANCZOS)
 av.save(out / "x-avatar-1000.png"); av.resize((400, 400), Image.LANCZOS).save(out / "x-avatar-400.png")
 av.resize((600, 600), Image.LANCZOS).save(out / "x-avatar-600.jpg", quality=92)
+
+# icon for square and rounded-square slots (token pages, launchpads, app icons): closer still; too tight for a circle
+ih = int(__import__("os").environ.get("ICON_HALF", 215))
+icon = img.crop((cx - ih, cy - ih, cx + ih, cy + ih)).resize((1000, 1000), Image.LANCZOS)
+icon.save(out / "stockfoil-icon-1000.png"); icon.resize((512, 512), Image.LANCZOS).save(out / "stockfoil-icon-512.png")
 
 # banner 1500 x 500: the real band through the mark in the middle, plain leather either side, cross-faded
 band = img.crop((0, 300, 736, 800))                          # 736 x 500, mark centred
@@ -57,4 +62,4 @@ ramp[:, :fade] = np.linspace(0, 1, fade)[None, :]
 ramp[:, -fade:] = np.linspace(1, 0, fade)[None, :]
 banner.paste(band, (382, 0), Image.fromarray((ramp * 255).astype(np.uint8)))
 banner.save(out / "x-banner-1500x500.png")
-print("wrote x-avatar-1000.png x-banner-1500x500.png")
+print("wrote x-avatar-1000.png stockfoil-icon-1000.png x-banner-1500x500.png")
