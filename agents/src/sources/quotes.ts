@@ -18,6 +18,10 @@ export const MARKETS: Record<string, { token: Address; feed?: Address }> = {
   AVGO: { token: "0x156E175DD063a8cE274C50654eF40e0032b3fbcF" }, // pool exists, no Chainlink feed yet
   JPM: { token: "0x07c44dA0848960bFf894F17584dB8B2F60B2409E" }, // no live pool, no feed
   BILL: { token: "0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5", feed: "0xa0DF4ee0fFf975306345875E3548Fcc519577A11" }, // SGOV
+  SPY: { token: "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C", feed: "0x319724394D3A0e3669269846abE664Cd621f9f6A" }, // S&P 500 ETF
+  QQQ: { token: "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", feed: "0x80901d846d5D7B030F26B480776EE3b29374C2ae" }, // Nasdaq-100 ETF
+  AMD: { token: "0x86923f96303D656E4aa86D9d42D1e57ad2023fdC", feed: "0x943A29E7ae51A4798823ca9eEd2ed533B2A22C72" },
+  MU: { token: "0xfF080c8ce2E5feadaCa0Da81314Ae59D232d4afD", feed: "0x425EEFdCf05ed6526C3cE61Af99429A228a6d596" },
 };
 
 const QUOTER_ABI = parseAbi([
@@ -65,7 +69,7 @@ export async function quoteLegs(legs: { sym: string; side: "buy" | "sell"; usd: 
 /** What can actually trade on Robinhood Chain today: a token, a Chainlink feed (so the vault can value it) and a pool. */
 export function tradability() {
   const ok: string[] = [], not: string[] = [];
-  for (const sym of ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "AVGO", "BRK.B", "TSLA", "JPM", "BILL"]) {
+  for (const sym of ["NVDA", "MSFT", "AAPL", "AMZN", "GOOGL", "META", "TSLA", "AMD", "MU", "SPY", "QQQ", "AVGO", "BRK.B", "JPM", "BILL"]) {
     const m = MARKETS[sym];
     if (m?.feed) ok.push(sym === "BILL" ? "BILL (SGOV)" : sym);
     else not.push(`${sym} (${!m ? "not tokenized on Robinhood Chain" : "no Chainlink feed"})`);

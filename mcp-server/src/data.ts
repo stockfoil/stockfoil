@@ -1,12 +1,13 @@
 // Base basket, limits and scenarios. Limits mirror the defaults in contracts/src/GuardrailController.sol.
 
-export type Kind = "stock" | "bill" | "cash";
+export type Kind = "stock" | "fund" | "bill" | "cash"; // fund = an index ETF token (SPY, QQQ)
 export interface Asset { sym: string; name: string; kind: Kind; sector: string }
 export interface Holding extends Asset { w: number } // weight in % of NAV
 
 export const LIMITS = {
   capStockPct: 15,
   capBillPct: 25,
+  capFundPct: 25,
   dailyTurnoverPct: 5,
   slippagePct: 0.5,
   valueLossPct: 1.5,
@@ -40,18 +41,22 @@ export const ASSETS: Asset[] = [
   { sym: "BRK.B", name: "Berkshire Hathaway", kind: "stock", sector: "financials" },
   { sym: "TSLA", name: "Tesla", kind: "stock", sector: "consumer" },
   { sym: "JPM", name: "JPMorgan Chase", kind: "stock", sector: "financials" },
+  { sym: "AMD", name: "AMD", kind: "stock", sector: "semiconductors" },
+  { sym: "MU", name: "Micron", kind: "stock", sector: "semiconductors" },
+  { sym: "SPY", name: "S&P 500 ETF (about 500 companies)", kind: "fund", sector: "broad market" },
+  { sym: "QQQ", name: "Nasdaq-100 ETF", kind: "fund", sector: "broad market" },
   { sym: "BILL", name: "Tokenized T-bill", kind: "bill", sector: "treasuries" },
   { sym: "USDG", name: "Cash (USDG)", kind: "cash", sector: "cash" },
 ];
 
 export const BASE_WEIGHTS: Record<string, number> = {
   NVDA: 13.5, MSFT: 12.0, AAPL: 11.5, AMZN: 8.0, GOOGL: 7.5, META: 6.0, AVGO: 5.0,
-  "BRK.B": 4.5, TSLA: 4.0, JPM: 3.5, BILL: 20.0, USDG: 4.5,
+  "BRK.B": 4.5, TSLA: 4.0, JPM: 3.5, AMD: 0, MU: 0, SPY: 0, QQQ: 0, BILL: 20.0, USDG: 4.5,
 };
 
 export const SECTORS = [...new Set(ASSETS.filter((a) => a.kind === "stock").map((a) => a.sector))];
 
-export const capOf = (a: Asset): number | null => (a.kind === "stock" ? LIMITS.capStockPct : a.kind === "bill" ? LIMITS.capBillPct : null);
+export const capOf = (a: Asset): number | null => (a.kind === "stock" ? LIMITS.capStockPct : a.kind === "fund" ? LIMITS.capFundPct : a.kind === "bill" ? LIMITS.capBillPct : null);
 
 export interface Scenario {
   id: string;

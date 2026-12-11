@@ -348,3 +348,38 @@ a.band-tag { text-decoration: none; }
   .vs div { grid-template-columns: 70px 1fr 1fr; font-size: 13px; }
   .basket-table td, .basket-table th { padding: 10px 10px; }
 }
+
+/* ---------------------------------------------------------------- the Almanac, live */
+.alm { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 52px; align-items: start; }
+.alm-kick { font: 400 12px var(--mono); color: var(--mute-2); }
+.alm-word { font: 500 clamp(56px, 7vw, 92px)/.95 var(--display); letter-spacing: -.05em; margin-top: 10px; }
+.alm-word[data-lean="bearish"] { color: #c8473a; }
+.alm-word[data-lean="bullish"] { color: var(--green); }
+.alm-word[data-lean="neutral"] { color: #a86a00; }
+.alm-gauge { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; margin-top: 22px; font: 400 11.5px var(--mono); color: var(--mute-2); max-width: 420px; }
+.alm-bar { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #18a862, #e7b04b 50%, #ef6b5a); }
+.alm-bar i { position: absolute; top: 50%; left: 50%; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--text); transform: translate(-50%, -50%); transition: left .6s cubic-bezier(.3,.7,.2,1); }
+.alm-score { font: 400 12.5px var(--mono); color: var(--mute); margin-top: 12px; }
+.alm-read { font-size: 16px; line-height: 1.55; margin-top: 22px; max-width: 36em; }
+.alm-bias { font-size: 14.5px; color: var(--mute); margin-top: 12px; max-width: 36em; }
+.btn.dark { display: inline-flex; margin-top: 26px; padding: 12px 20px; border-radius: 999px; background: var(--text); color: #fff; text-decoration: none; font: 500 14.5px var(--ui); transition: transform .15s, background .15s; }
+.btn.dark:hover { background: #2a2a2a; } .btn.dark:active { transform: scale(.98); } .btn.dark:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.alm-note { font-size: 12.5px; color: var(--mute-2); margin-top: 14px; max-width: 36em; }
+.alm-src h3 { font: 500 16px var(--ui); margin-top: 28px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.alm-src h3:first-child { margin-top: 0; }
+.alm-src h3 small { font: 400 11.5px var(--mono); color: var(--mute-2); }
+.alm-fred { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; border-top: 1px solid var(--line); }
+.alm-fred td { padding: 9px 0; border-bottom: 1px solid var(--line-2); }
+.alm-fred td.n { font: 400 13px var(--mono); text-align: right; padding-left: 16px; white-space: nowrap; }
+.alm-fred td.n:last-child { color: var(--mute-2); font-size: 12px; }
+.alm-news, .alm-facts { list-style: none; padding: 0; margin: 10px 0 0; border-top: 1px solid var(--line); }
+.alm-news li { border-bottom: 1px solid var(--line-2); }
+.alm-news a, .alm-news div { display: block; padding: 11px 0; color: var(--text); text-decoration: none; }
+.alm-news a:hover b, .alm-news a:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+.alm-news a::after { content: " ↗"; color: var(--mute-2); font-size: 12px; }
+.alm-news .meta { display: block; font: 400 11.5px var(--mono); color: var(--mute-2); }
+.alm-news b { font-weight: 500; font-size: 14.5px; }
+.alm-news small { display: block; color: var(--mute); font-size: 13px; margin-top: 4px; }
+.alm-facts li { padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13.5px; color: var(--mute); }
+@media (max-width: 900px) { .alm { grid-template-columns: 1fr; gap: 36px; } }
+@media (min-width: 901px) { .alm-lean { position: sticky; top: 90px; } }

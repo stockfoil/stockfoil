@@ -157,6 +157,31 @@
     </div>
   </section>
 
+  <!-- ================================================================ ALMANAC (live) -->
+  <section class="sec" id="almanac">
+    <span class="tag">THE ALMANAC · LIVE</span>
+    <div class="alm">
+      <div class="alm-lean">
+        <p class="alm-kick">What the macro clerk read today</p>
+        <h2 class="alm-word" id="almWord">Reading…</h2>
+        <div class="alm-gauge" aria-hidden="true"><span>risk-on</span><div class="alm-bar"><i id="almDot"></i></div><span>risk-off</span></div>
+        <p class="alm-score" id="almScore"></p>
+        <p class="alm-read" id="almRead"></p>
+        <p class="alm-bias" id="almBias"></p>
+        <a class="btn dark" href="app.html#live" id="almDeep">Deeper analysis in the counting house</a>
+        <p class="alm-note">A starting lean for the other clerks, not a price prediction or advice. <span id="almWhen"></span></p>
+      </div>
+      <div class="alm-src">
+        <h3>Official data <small>FRED, St. Louis Fed</small></h3>
+        <table class="alm-fred"><tbody id="almFred"></tbody></table>
+        <h3>Releases and news <small>Federal Reserve, SEC filings, wire services</small></h3>
+        <ul class="alm-news" id="almNews"></ul>
+        <h3>What the lean rests on</h3>
+        <ul class="alm-facts" id="almFacts"></ul>
+      </div>
+    </div>
+  </section>
+
   <section class="sec" id="clerks">
     <h2 class="h2-wide">Four clerks at the table.</h2>
     <div class="cards4" id="clerkCards"></div>
@@ -227,7 +252,7 @@
 
   <footer class="foot">
     <div class="cols">
-      <div><h4>ENGINE</h4><a href="#basket">The basket</a><a href="app.html">Counting house</a><a href="#clerks">The clerks</a><a href="#laws">The laws</a></div>
+      <div><h4>ENGINE</h4><a href="#basket">The basket</a><a href="#almanac">The Almanac, live</a><a href="app.html">Counting house</a><a href="#clerks">The clerks</a><a href="#laws">The laws</a></div>
       <div><h4>FIND US</h4><a href="https://github.com/stockfoil" target="_blank" rel="noopener">GitHub</a><a href="https://www.npmjs.com/~stockfoil" target="_blank" rel="noopener">npm</a><a href="https://www.npmjs.com/package/stockfoil-mcp" target="_blank" rel="noopener">stockfoil-mcp</a><span>X (coming soon)</span></div>
       <div><h4>CONTRACTS</h4><a href="https://robinhoodchain.blockscout.com/address/0x3C17A8b56D506bFaC7b3F2AA5a34306FEc01A265" target="_blank" rel="noopener">IndexVault</a><a href="https://robinhoodchain.blockscout.com/address/0xf4Aa281595B2add4F65161d8e7794Daa4c3C84BF" target="_blank" rel="noopener">GuardrailController</a><a href="https://robinhoodchain.blockscout.com/address/0x0ed9182a93847b48Cee1C8E18da815Cc81Bb45d4" target="_blank" rel="noopener">DecisionRegistry</a></div>
       <div><h4>STATUS</h4><span>Live on Robinhood Chain mainnet</span><span>Internal security review</span><span>No third-party audit yet</span></div>

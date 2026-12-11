@@ -213,6 +213,43 @@
     }).catch(() => {});
   })();
 
+  // ------------------------------------------------------------------ the Almanac, live (data/almanac.json, published daily)
+  (function almanacPanel() {
+    const box = $("#almanac"); if (!box) return;
+    const txt = (sel, t) => { const n = $(sel); if (n) n.textContent = t; };
+    fetch("data/almanac.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((a) => {
+      if (!a) { txt("#almWord", "No reading yet"); return; }
+      const word = { bullish: "Bullish", bearish: "Bearish", neutral: "Neutral" }[a.lean] || a.lean;
+      const w = $("#almWord"); w.textContent = word; w.dataset.lean = a.lean;
+      $("#almDot").style.left = `${Math.max(0, Math.min(1, a.riskScore)) * 100}%`;
+      txt("#almScore", `Risk score ${a.riskScore.toFixed(2)} of 1 · ${a.label}`);
+      txt("#almRead", a.read);
+      txt("#almBias", `Sector tilt: ${a.bias.replace(/^lean\s+/i, "")}`);
+      txt("#almWhen", `Updated ${new Date(a.generatedAt).toISOString().slice(0, 16).replace("T", " ")} UTC.`);
+      const fred = $("#almFred");
+      for (const s of (a.macro && a.macro.series) || []) {
+        const tr = document.createElement("tr");
+        const v = s.yoyPct != null ? `${s.yoyPct.toFixed(1)}% y/y` : `${s.value}${/%/.test(s.label) ? "%" : ""}`;
+        [s.label.replace(/ \(.*\)$/, ""), v, s.date].forEach((t, i) => { const td = document.createElement("td"); td.textContent = t; if (i) td.className = "n"; tr.append(td); });
+        fred.append(tr);
+      }
+      const list = $("#almNews");
+      for (const n of a.news || []) {
+        const li = document.createElement("li");
+        const el = n.url && /^https:\/\//.test(n.url) ? document.createElement("a") : document.createElement("div");
+        if (el.tagName === "A") { el.href = n.url; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+        const meta = document.createElement("span"); meta.className = "meta"; meta.textContent = `${n.date} · ${n.source}${n.ticker ? " · " + n.ticker : ""}`;
+        const t = document.createElement("b"); t.textContent = n.title;
+        el.append(meta, t);
+        if (n.detail) { const d = document.createElement("small"); d.textContent = n.detail; el.append(d); }
+        li.append(el); list.append(li);
+      }
+      if (!(a.news || []).length) { const li = document.createElement("li"); li.textContent = "No new releases in the window."; list.append(li); }
+      const facts = $("#almFacts");
+      for (const f of a.keyFacts || []) { const li = document.createElement("li"); li.textContent = f; facts.append(li); }
+    }).catch(() => txt("#almWord", "No reading yet"));
+  })();
+
   // ------------------------------------------------------------------ intro: ASCII orb (the basket)
   (function orb() {
     const cv = $("#orb"); let g = fit(cv); addEventListener("resize", () => { g = fit(cv); });

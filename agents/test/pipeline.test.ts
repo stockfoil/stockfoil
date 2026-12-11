@@ -11,7 +11,8 @@ import { fixturePrices, indicators, rsi, suspectPrints } from "../src/sources/pr
 import { fetchFred } from "../src/sources/fred.js";
 import { MacroReport } from "../src/clerks/almanac.js";
 
-process.env.STOCKFOIL_LIVE_QUOTES = "0"; // tests never touch the network; the quote test below injects its own quoter
+process.env.STOCKFOIL_LIVE_QUOTES = "0";
+process.env.STOCKFOIL_NEWS = "0"; // tests never touch the network; the quote test below injects its own quoter
 
 // A stand-in for Claude: returns canned answers per clerk, validated against the same schemas.
 function fakeLlm(answers: Record<string, unknown[]>): Llm & { calls: Record<string, number> } {

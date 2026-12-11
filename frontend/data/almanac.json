@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-11T02:27:59.164Z",
+  "model": "claude-opus-5-5",
+  "lean": "bearish",
+  "riskScore": 0.64,
+  "label": "risk-off",
+  "bias": "Lean away from long-duration growth (software, semiconductors); modest tilt toward financials and the T-bill sleeve",
+  "read": "The Fed hiked 25bp to 4.00-4.25% on 2026-12-09 by a unanimous 12-0 vote. Headline inflation is running at 3.7% y/y, so policy is tightening into a 10-year yield near 4.9%, which argues for trimming equity risk and parking more in T-bills, which now yield more. The economy is not cracking: unemployment fell to 4.0%, headline CPI dipped month-on-month and the 10-year eased 9bp on decision day. That makes this a moderate risk-off lean, not a full de-risk. The December projections' content and market reaction beyond yields are not in the data, so treat the lean as provisional.",
+  "keyFacts": [
+    "Federal Reserve, 2026-12-09: FOMC raised target range 1/4 pt to 4-4.25%, 12-0 vote (supersedes FRED FEDFUNDS 3.88% for Nov)",
+    "FRED CPIAUCSL Nov 2026: headline CPI +3.7% y/y; index 337.196 vs 337.476 prior (monthly decline)",
+    "FRED CPILFESL Nov 2026: core CPI +2.9% y/y; index 340.732 vs 339.9 prior (~0.24% m/m)",
+    "FRED DGS10 2026-12-09: 4.92% vs 5.01% prior; DGS2 4.78% vs 4.83% (curve modestly positive, ~14bp)",
+    "FRED UNRATE Nov 2026: 4.0% vs 4.1% prior",
+    "Federal Reserve, 2026-12-10: final rules modernizing bank regulatory capital framework (contents not provided)",
+    "Federal Reserve, 2026-12-09: December SEP released, but projection details not included in data"
+  ],
+  "macro": {
+    "source": "FRED (St. Louis Fed)",
+    "series": [
+      {
+        "id": "CPIAUCSL",
+        "label": "CPI, all items (index)",
+        "date": "2026-11-01",
+        "value": 337.196,
+        "yoyPct": 3.7
+      },
+      {
+        "id": "CPILFESL",
+        "label": "Core CPI (index)",
+        "date": "2026-11-01",
+        "value": 340.732,
+        "yoyPct": 2.9
+      },
+      {
+        "id": "FEDFUNDS",
+        "label": "Effective fed funds rate (%)",
+        "date": "2026-11-01",
+        "value": 3.88,
+        "yoyPct": null
+      },
+      {
+        "id": "DGS2",
+        "label": "2-year Treasury yield (%)",
+        "date": "2026-12-09",
+        "value": 4.78,
+        "yoyPct": null
+      },
+      {
+        "id": "DGS10",
+        "label": "10-year Treasury yield (%)",
+        "date": "2026-12-09",
+        "value": 4.92,
+        "yoyPct": null
+      },
+      {
+        "id": "UNRATE",
+        "label": "Unemployment rate (%)",
+        "date": "2026-11-01",
+        "value": 4,
+        "yoyPct": null
+      }
+    ]
+  },
+  "news": [
+    {
+      "source": "Federal Reserve",
+      "date": "2026-12-10",
+      "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
+      "ticker": null,
+      "detail": null,
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm"
+    },
+    {
+      "source": "Federal Reserve",
+      "date": "2026-12-09",
+      "title": "Federal Reserve issues FOMC statement",
+      "ticker": null,
+      "detail": "The Federal Open Market Committee approved the following statement for release by a 12-0 vote: The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent, in support of the Federal Reserve's dual mandate.",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+    },
+    {
+      "source": "Federal Reserve",
+      "date": "2026-12-09",
+      "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+      "ticker": null,
+      "detail": null,
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-09",
+      "title": "NVDA filed 10-Q: quarterly report",
+      "ticker": "NVDA",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-09",
+      "title": "NVDA filed 8-K: executive change",
+      "ticker": "NVDA",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000100/nvda-20261207.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-09",
+      "title": "MSFT filed 8-K: current report",
+      "ticker": "MSFT",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526492053/d189247d8k.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-04",
+      "title": "AMZN filed 8-K: other event",
+      "ticker": "AMZN",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000110465926134848/tm2631152d1_8k.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-08",
+      "title": "META filed 8-K: executive change",
+      "ticker": "META",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026077948/meta-20261203.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-07",
+      "title": "TSLA filed 8-K: other event",
+      "ticker": "TSLA",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077532/tsla-20261207.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-04",
+      "title": "TSLA filed 8-K: current report",
+      "ticker": "TSLA",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026077324/tsla-20261203.htm"
+    },
+    {
+      "source": "SEC EDGAR",
+      "date": "2026-12-08",
+      "title": "AMD filed 8-K: executive change",
+      "ticker": "AMD",
+      "detail": null,
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000223/amd-20261202.htm"
+    },
+    {
+      "source": "GlobeNewswire Inc.",
+      "date": "2026-12-11",
+      "title": "Micron First to Ship Automotive-Grade LPDDR6, Accelerating AI at the Intelligent Edge",
+      "ticker": "MU",
+      "detail": null,
+      "url": "https://www.globenewswire.com/news-release/2026/12/11/3419715/14450/en/micron-first-to-ship-automotive-grade-lpddr6-accelerating-ai-at-the-intelligent-edge.html"
+    },
+    {
+      "source": "GlobeNewswire Inc.",
+      "date": "2026-12-10",
+      "title": "Website Tracking Litigation Threat Expands to All 50 States Following Supreme Court VPPA Decision",
+      "ticker": "META",
+      "detail": null,
+      "url": "https://www.globenewswire.com/news-release/2026/12/10/3419598/0/en/website-tracking-litigation-threat-expands-to-all-50-states-following-supreme-court-vppa-decision.html"
+    }
+  ]
+}

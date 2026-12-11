@@ -8,8 +8,9 @@ import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { ClaudeLlm, MODEL } from "./llm.js";
 import { connectVault } from "./mcp.js";
-import { runCycle } from "./pipeline.js";
-import { writePublicLog, type ExecRecord } from "./publish.js";
+import { runAlmanac, runCycle } from "./pipeline.js";
+import { writeAlmanac, writePublicLog, type ExecRecord } from "./publish.js";
+import { dirname, join } from "node:path";
 import { execConfigFromEnv, executeRebalance, loadExecutor, planRebalance, vaultSummary } from "./execute.js";
 
 const { values: a } = parseArgs({ options: {
@@ -21,6 +22,7 @@ const { values: a } = parseArgs({ options: {
   "publish-to": { type: "string" },
   "publish-only": { type: "boolean", default: false },
   plan: { type: "boolean", default: false },
+  "almanac-only": { type: "boolean", default: false },
   execute: { type: "boolean", default: false },
 } });
 
@@ -53,6 +55,14 @@ if (a["publish-only"]) {
 }
 if ((a.plan || a.execute) && !exec) { console.error("--plan/--execute need STOCKFOIL_RPC_URL and STOCKFOIL_VAULT (and STOCKFOIL_CHAIN_ID)."); process.exit(1); }
 if (exec && a.apply) { console.error("--apply is for the simulation; on a real vault use --plan, then --execute."); process.exit(1); }
+if (a["almanac-only"]) {
+  // npm run cycle -- --almanac-only --publish-to ../frontend/data/cycles.json   (writes almanac.json beside it)
+  const r = await runAlmanac(new ClaudeLlm(), { context: a.context });
+  for (const n of r.notes) console.log("note:", n);
+  const out = writeAlmanac(join(dirname(a["publish-to"] ?? `${stateDir}/x.json`), "almanac.json"), r, MODEL);
+  console.log(`Almanac: ${out.lean} (risk ${out.riskScore}) · ${out.news.length} items · ${out.macro ? out.macro.series.length : 0} FRED series`);
+  process.exit(0);
+}
 const vault = await connectVault({ env: { STOCKFOIL_STATE_FILE: stateFile } });
 const t0 = Date.now();
 console.log(`Stockfoil Index cycle · ${MODEL} · ${exec ? `vault ${exec.vault} on chain ${exec.chainId}${a.execute ? " · EXECUTE" : a.plan ? " · plan + simulate" : " · review only"}` : a.apply ? "apply to simulation" : "dry run"}\n`);
@@ -87,7 +97,11 @@ try {
       else console.log(`  SENT ${r.txHash} · decision #${r.decisionId} · NAV ${r.navBeforeUsd} -> ${r.navAfterUsd}`);
     }
   }
-  if (a["publish-to"]) console.log(`  published ${await publish(a["publish-to"])} cycles to ${a["publish-to"]}`);
+  if (a["publish-to"]) {
+    console.log(`  published ${await publish(a["publish-to"])} cycles to ${a["publish-to"]}`);
+    const al = writeAlmanac(join(dirname(a["publish-to"]), "almanac.json"), out.almanac, MODEL);
+    console.log(`  almanac: ${al.lean} · ${al.news.length} items`);
+  }
 } catch (e) {
   if (e instanceof Anthropic.AuthenticationError) console.error("No valid Anthropic credentials. Run `ant auth login` or set ANTHROPIC_API_KEY.");
   else if (e instanceof Anthropic.RateLimitError) console.error("Rate limited by the Claude API; try again shortly.");

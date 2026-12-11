@@ -9,6 +9,7 @@ import { measurer } from "./clerks/measurer.js";
 import { steward, toRecord } from "./clerks/steward.js";
 import { warden } from "./clerks/warden.js";
 import { quoteLegs, tradability, type LegQuote } from "./sources/quotes.js";
+import { fetchNews, type NewsSet } from "./sources/news.js";
 
 export interface CycleOptions {
   label: string; // what prompted this cycle
@@ -19,6 +20,7 @@ export interface CycleOptions {
   macro?: MacroData | null; // injected in tests; fetched from FRED otherwise
   prices?: PriceSet; // injected in tests; Polygon if a key is set, else the labelled fixture
   today?: string;
+  news?: NewsSet | null; // injected in tests; Fed, SEC EDGAR and wire news otherwise (STOCKFOIL_NEWS=0 turns it off)
   quote?: typeof quoteLegs; // injected in tests; live Uniswap quotes otherwise (STOCKFOIL_LIVE_QUOTES=0 turns them off)
   onStep?: (clerk: string, text: string) => void;
 }
@@ -33,22 +35,33 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
   // a data source failing must not kill the cycle: note it, carry on without it, and say so in the transcript
   const notes: string[] = [];
   if (o.startNewDay) await vault.call("advance_day"); // before the Steward reads today's turnover
-  const [macroData, prices, composition] = await Promise.all([
+  const stocks = tradability().ok.filter((s) => !s.startsWith("BILL"));
+  const [macroData, prices, composition, news] = await Promise.all([
     o.macro !== undefined ? o.macro : fetchFred().catch((e: Error) => { notes.push(`FRED unavailable (${e.message}); the Almanac works without macro data.`); return null; }),
     o.prices ?? fetchPolygon().catch((e: Error) => { notes.push(`Massive unavailable (${e.message}); using the synthetic fixture.`); return null; }).then((p) => p ?? fixturePrices()),
     vault.call("get_index_composition"),
+    o.news !== undefined ? Promise.resolve(o.news) : process.env.STOCKFOIL_NEWS === "0" ? Promise.resolve(null) : fetchNews(stocks).catch((e: Error) => { notes.push(`News unavailable (${e.message}).`); return null; }),
   ]);
+  if (news) notes.push(...news.notes);
   for (const n of notes) step("Data", n);
   const ind = indicators(prices);
   const staleFeeds = ind.perAsset.filter((a) => a.stale).map((a) => a.sym);
 
-  const [m, q] = await Promise.all([almanac(llm, { macro: macroData, context: o.context, today }), measurer(llm, { ind })]);
+  const [m, q] = await Promise.all([almanac(llm, { macro: macroData, news: news?.items, context: o.context, today }), measurer(llm, { ind })]);
   usage.Almanac = m.usage; usage.Measurer = q.usage;
-  const macroText = `${m.data.read} Risk score ${m.data.riskScore} (${m.data.label}); bias: ${m.data.bias}.`;
+  const readList = [macroData ? "FRED" : null, ...(news ? news.read.filter((r) => !r.endsWith(" 0")) : [])].filter(Boolean).join(", ");
+  const macroText = `${m.data.read} Risk score ${m.data.riskScore} (${m.data.label}); bias: ${m.data.bias}.${readList ? ` Read: ${readList}.` : ""}`;
   const quantText = `${notes.length ? notes.join(" ") + " " : ""}${q.data.read} Average 60-day correlation ${ind.avgCorrelation60d}. Prices: ${ind.source}.`;
   step("Almanac", macroText); step("Measurer", quantText);
 
-  const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds, tradable: tradability() });
+  // on a real vault only what the vault has listed can trade; a name waiting in the timelock is not tradable yet
+  const tradable = tradability();
+  if (composition.source?.startsWith("chain")) {
+    const listed = new Set((composition.holdings as { sym: string }[]).map((h) => h.sym));
+    tradable.not.push(...tradable.ok.filter((x) => !listed.has(x.split(" ")[0])).map((x) => `${x.split(" ")[0]} (not listed in the vault yet)`));
+    tradable.ok = tradable.ok.filter((x) => listed.has(x.split(" ")[0]));
+  }
+  const s = await steward(llm, { composition, usedTurnoverPct: composition.usedTurnoverPct, macro: m.data, quant: q.data, staleFeeds, tradable });
   usage.Steward = s.usage;
   let proposal = { sells: toRecord(s.data.sells), buys: toRecord(s.data.buys) };
   const legs = (r: Record<string, number>) => Object.entries(r).map(([k, v]) => `${k} ${v}%`).join(", ") || "none";
@@ -109,5 +122,18 @@ export async function runCycle(llm: Llm, vault: Vault, o: CycleOptions) {
     scenario: o.label, transcript, proposal, expectedSlippagePct: slip, staleFeeds,
     macro: { score: m.data.riskScore, label: m.data.label }, apply: !!o.apply, startNewDay: false,
   });
-  return { decision, model: MODEL, usage, notes, sources: { macro: macroData?.source ?? "none", prices: ind.source, isMarketData: ind.isMarketData } };
+  return { decision, almanac: { report: m.data, macro: macroData, news: news?.items ?? [] }, model: MODEL, usage, notes, sources: { macro: macroData?.source ?? "none", prices: ind.source, isMarketData: ind.isMarketData } };
+}
+
+/** Only the Almanac: FRED, Fed, SEC and wire news, one model call. For the landing page's macro panel. */
+export async function runAlmanac(llm: Llm, o: { context?: string; today?: string } = {}) {
+  const today = o.today ?? new Date().toISOString().slice(0, 10);
+  const stocks = tradability().ok.filter((s) => !s.startsWith("BILL"));
+  const notes: string[] = [];
+  const [macro, news] = await Promise.all([
+    fetchFred().catch((e: Error) => { notes.push(`FRED unavailable (${e.message}).`); return null; }),
+    fetchNews(stocks).catch((e: Error) => { notes.push(`News unavailable (${e.message}).`); return null; }),
+  ]);
+  const m = await almanac(llm, { macro, news: news?.items, context: o.context, today });
+  return { report: m.data, macro, news: news?.items ?? [], notes: [...notes, ...(news?.notes ?? [])], usage: m.usage };
 }

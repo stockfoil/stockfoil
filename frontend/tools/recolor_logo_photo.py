@@ -17,9 +17,12 @@ out = Path(sys.argv[2])
 im = np.asarray(src, np.float32) / 255
 lum = im @ np.array([0.299, 0.587, 0.114], np.float32)
 
-# soft gold mask (gold has far more green than the leather)
-# grown by 2 px so the gold's lit rim counts as metal (it used to fall on the leather side and turn cyan)
-g = np.asarray(Image.fromarray(((im[..., 1] > 0.29) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255
+# gold mask by hue, not brightness: gold (including its dark bronze bevel) is yellow-orange, the leather is deep red.
+# Green relative to red separates them; a brightness threshold put the dark bevel on the leather side, where it
+# came out as a pale rim along the curves.
+ratio = im[..., 1] / (im[..., 0] + 1e-3)
+raw = ((ratio > 0.42) & (im[..., 0] > 0.22)).astype(np.uint8) * 255
+g = np.asarray(Image.fromarray(raw).filter(ImageFilter.MedianFilter(7)).filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(1.0)), np.float32) / 255
 
 # leather: keep its relative light and dark (grain, vignette, emboss shadows) around the sage base
 lea_ref = np.median(lum[g < 0.1])
