@@ -16,6 +16,17 @@ frontend/     stockfoil.org: landing (index.html) and the counting house (app.ht
 brand/        logo, banner, bio
 ```
 
+## v1.5 (December 2026)
+
+| Page | What it does |
+|---|---|
+| [stockfoil.org/verify](https://stockfoil.org/verify) | Match the halves: the browser re-hashes a cycle's published reasoning (SHA-256 of `{scenario, day, transcript}`) and compares it with the `rationaleHash` stored in DecisionRegistry. Editing one word breaks the match. |
+| [stockfoil.org/build](https://stockfoil.org/build) | Build your index: weights under the vault's caps (stocks 15%, SPY/QQQ/SGOV 25%, cash at least 2%), run buy-and-hold over the daily closes in `data/candles.json` next to SPY. Hypothetical. |
+| [stockfoil.org/vault](https://stockfoil.org/vault) | Deposit USDG and redeem sfIDX (as USDG or in kind) from the visitor's own wallet (EIP-1193 / EIP-6963). Calldata is encoded in the page; approvals are for the exact amount. |
+| Landing | Daily candles with search and the Measurer's whole-basket read; the vault's latest on-chain rebalance; every $FOIL burn read from chain. |
+
+`studio/` serves the read-only chain views the pages use (`/api/chain/vault`, `/api/chain/decision/:id`, `/api/token`) and the owner's studio. `agents/src/candles.ts` refreshes the candles daily.
+
 ## Contracts
 
 ```
