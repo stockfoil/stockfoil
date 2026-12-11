@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Space+Grotesk:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="landing.css?v=16">
+<link rel="stylesheet" href="landing.css?v=17">
 </head>
 <body>
 <a class="skip" href="#engine">Skip to content</a>
@@ -82,6 +82,43 @@
 
 <!-- ================================================================ PLATE -->
 <div class="plate">
+  <!-- ================================================================ CHARTS (data/candles.json + the Measurer's latest read) -->
+  <section class="sec" id="charts">
+    <span class="tag">THE MEASURER · CHARTS</span>
+    <div class="ch-intro">
+      <h2>Look at the charts the clerks look at.</h2>
+      <p>Daily candles for every name the vault can hold. Pick one to see its price, and the Measurer's read on the basket as a whole.</p>
+    </div>
+    <div class="ch">
+      <div class="ch-main">
+        <div class="ch-bar">
+          <label class="ch-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="chQ" type="search" placeholder="Search a stock: NVDA, Apple, Nasdaq…" autocomplete="off" spellcheck="false" aria-label="Search a stock in the basket"></label>
+          <div class="ch-range" role="group" aria-label="Range"><button type="button" data-r="22">1M</button><button type="button" data-r="66" class="on">3M</button><button type="button" data-r="180">6M</button></div>
+        </div>
+        <div class="ch-chips" id="chChips" role="tablist" aria-label="Stocks in the basket"></div>
+        <p class="ch-miss" id="chMiss" hidden></p>
+        <div class="ch-head"><div><b id="chSym">—</b> <span id="chName"></span></div><div class="ch-px"><b id="chLast">—</b> <span id="chChg"></span></div></div>
+        <div class="ch-canvas"><canvas id="chCanvas" aria-label="Daily candle chart"></canvas><div class="ch-tip" id="chTip" hidden></div></div>
+        <p class="ch-legend"><i class="l20"></i>20-day average <i class="l50"></i>50-day average <span id="chSrc"></span></p>
+      </div>
+      <aside class="ch-read">
+        <h3>The Measurer, on the whole basket</h3>
+        <blockquote id="chOverall">Reading the latest cycle…</blockquote>
+        <p class="ch-when" id="chWhen"></p>
+        <h3>This name, in plain numbers</h3>
+        <dl class="ch-stats">
+          <div><dt>20-day change</dt><dd id="chS20">—</dd></div>
+          <div><dt>RSI (14)</dt><dd id="chRsi">—</dd></div>
+          <div><dt>Volatility (30d, yearly)</dt><dd id="chVol">—</dd></div>
+          <div><dt>Trend</dt><dd id="chTrend">—</dd></div>
+        </dl>
+        <p class="ch-line" id="chLine"></p>
+        <a class="btn dark" href="/app#quant" id="chDeep">Deeper analysis in the counting house</a>
+        <p class="ch-note">Delayed market data. A read of the tape for the other clerks, not a price prediction or advice.</p>
+      </aside>
+    </div>
+  </section>
+
   <!-- ================================================================ ON CHAIN (real; filled from data/mainnet-cycles.json) -->
   <section class="sec" id="onchain" hidden>
     <span class="tag">ON CHAIN · MAINNET</span>
@@ -342,5 +379,6 @@
 
 <script src="landing.js?v=12"></script>
 <script src="ca.js?v=2"></script>
+<script src="charts.js?v=2"></script>
 </body>
 </html>
