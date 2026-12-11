@@ -391,3 +391,17 @@ a.band-tag { text-decoration: none; }
 .alm-tilt .tk { font: 400 12.5px var(--mono); padding: 4px 9px; border-radius: 6px; border: 1px solid var(--line); }
 .alm-tilt .away .tk { color: #b3402f; border-color: #f1c6bf; background: #fdf3f1; }
 .alm-tilt .toward .tk { color: #127a48; border-color: #bfe6d1; background: #f1fbf5; }
+
+/* what's inside SPY */
+.inside { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 48px; margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--line-2); align-items: start; }
+.inside-copy h3 { font: 500 18px var(--ui); }
+.inside-copy p { color: var(--mute); font-size: 14.5px; margin-top: 12px; max-width: 36em; }
+.inside-copy .inside-note { font: 400 12px var(--mono); color: var(--mute-2); }
+.sectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); background: var(--cell); margin: 0; }
+.sectors div { padding: 14px 18px; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+.sectors div:nth-child(2n) { border-right: 0; }
+.sectors div:nth-last-child(-n+2) { border-bottom: 0; }
+.sectors dt { font: 400 11.5px var(--mono); color: var(--mute-2); }
+.sectors dd { margin: 4px 0 0; font-size: 14px; }
+@media (max-width: 900px) { .inside { grid-template-columns: 1fr; gap: 24px; } }
+@media (max-width: 600px) { .sectors { grid-template-columns: 1fr; } .sectors div { border-right: 0; } .sectors div:nth-last-child(2) { border-bottom: 1px solid var(--line-2); } }

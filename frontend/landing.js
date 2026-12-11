@@ -199,7 +199,7 @@
   // ------------------------------------------------------------------ basket band
   (function band() {
     // the real mainnet basket; weights from the clerks' published log once the vault holds something
-    const H = [["SPY", "S&P 500 ≤ 25%"], ["QQQ", "Nasdaq-100 ≤ 25%"], ["NVDA", "≤ 15%"], ["MSFT", "≤ 15%"], ["AAPL", "≤ 15%"], ["AMZN", "≤ 15%"], ["GOOGL", "≤ 15%"], ["META", "≤ 15%"], ["TSLA", "≤ 15%"], ["AMD", "≤ 15%"], ["MU", "≤ 15%"], ["SGOV", "T-bills ≤ 25%"], ["USDG", "cash ≥ 2%"]];
+    const H = [["SPY", "500 largest US cos ≤ 25%"], ["QQQ", "Nasdaq-100 ≤ 25%"], ["NVDA", "≤ 15%"], ["MSFT", "≤ 15%"], ["AAPL", "≤ 15%"], ["AMZN", "≤ 15%"], ["GOOGL", "≤ 15%"], ["META", "≤ 15%"], ["TSLA", "≤ 15%"], ["AMD", "≤ 15%"], ["MU", "≤ 15%"], ["SGOV", "T-bills ≤ 25%"], ["USDG", "cash ≥ 2%"]];
     const draw = (rows) => { const html = rows.map(([s, w]) => `<span>${s}<small>${w}</small></span>`).join(""); $("#band").innerHTML = html + html; };
     draw(H);
     fetch("data/mainnet-cycles.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((log) => {
