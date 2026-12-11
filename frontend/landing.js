@@ -1,6 +1,7 @@
 // Stockfoil Index landing. Every visual here is drawn in code: ASCII cloud sky, the hero curve,
 // the clerk carousel, feature illustrations, the pinned cycle diagram, the ASCII tally stick.
-(() => {
+// The clerks' public log is read first (at most 2.5 s) so the hero can show the vault's real mainnet cycles.
+const __landing = () => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s);
   const NS = "http://www.w3.org/2000/svg";
@@ -127,7 +128,7 @@
     }).catch(() => {});
   })();
 
-  // ------------------------------------------------------------------ hero curve + cycle marks (simulated)
+  // ------------------------------------------------------------------ hero curve + cycle marks (the real mainnet cycles)
   (function curve() {
     const svg = $("#heroCurve"), marks = $("#heroMarks");
     const pts = [[0, 120], [180, 150], [345, 182], [560, 160], [690, 120], [860, 96], [1006, 70], [1200, 40], [1440, 18]];
@@ -136,11 +137,19 @@
     S("path", { d: "M0,150 C300,200 520,230 760,190 S1180,150 1440,130", class: "ghost" }, svg);
     const L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = REDUCED ? 0 : L;
     line.getBoundingClientRect(); line.style.transition = "stroke-dashoffset 2.6s cubic-bezier(.3,.6,.2,1)"; requestAnimationFrame(() => (line.style.strokeDashoffset = 0));
+    // the marks are the vault's real cycles on mainnet (oldest left); the scripted ones only show if the log can't load
     const M = [
       { x: 345, y: 182, top: "cycle 1 · hot CPI", b: "TRIMMED · 5.0% SOLD" },
       { x: 690, y: 120, top: "cycle 2 · chip earnings", b: "HELD · BUDGET SPENT", hold: true },
       { x: 1006, y: 70, top: "cycle 3 · next day", b: "APPROVED · 3.0% SOLD" },
     ];
+    const real = window.__mainnetLog && (window.__mainnetLog.cycles || []).slice(0, 3).reverse();
+    if (real && real.length === 3) real.forEach((c, i) => {
+      const day = new Date(c.recordedAt || Date.now()).toLocaleString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      const held = c.verdict === "hold", empty = !(c.navBeforeUsd > 0);
+      M[i].top = `mainnet · ${day}`; M[i].hold = held;
+      M[i].b = held ? (empty ? "HELD · VAULT EMPTY" : "HELD") : `APPROVED · DECISION #${c.registryId ?? "?"}`;
+    });
     const knobs = M.map((m) => { const c = S("circle", { cx: m.x, cy: m.y, r: 4.5, class: "knob", opacity: 0 }, svg); S("circle", { cx: m.x, cy: m.y, r: 9, fill: "none", stroke: "rgba(255,255,255,.4)", opacity: 0 }, svg); return c; });
     const els = M.map((m) => { const e = document.createElement("div"); e.className = "mark"; e.innerHTML = `${m.top}<b class="${m.hold ? "hold" : ""}">${m.b}</b>`; marks.append(e); return e; });
     function place() {
@@ -169,7 +178,7 @@
   ];
   const sigil = (id, size = 60) => `<svg viewBox="${-size / 2} ${-size / 2} ${size} ${size}" aria-hidden="true"><path d="${SIG[id]}"/></svg>`;
 
-  // ------------------------------------------------------------------ carousel: what the clerks said (simulated cycle)
+  // ------------------------------------------------------------------ carousel: what the clerks said (the real mainnet cycle)
   (function quotes() {
     const Q = [
       { id: "almanac", q: "Core CPI beat by 0.3 points and futures stopped pricing a cut. High-multiple tech carries the most downside here.", big: "0.71", small: "risk score, risk-off" },
@@ -177,12 +186,29 @@
       { id: "steward", q: "Sell 6.0% of NAV across NVDA, TSLA, META and AVGO. Put 4.5% into T-bills and 1.5% into cash.", big: "6.0%", small: "proposed to sell" },
       { id: "warden", q: "Only 5.0% of today's turnover budget is left. Every leg scaled to 83%. Approved with changes.", big: "5.0%", small: "after the trim" },
     ];
+    // the clerks' own words from the vault's latest applied cycle on mainnet; the scripted cycle is only a fallback
+    let tag = "SIMULATED · HOT CPI";
+    const log = window.__mainnetLog, live = log && (log.cycles || []).find((c) => c.applied && c.transcript && c.transcript.length >= 4);
+    if (live) {
+      const said = (who) => (live.transcript.find((t) => t.clerk === who) || {}).text || "";
+      const cut = (t, n = 175) => { t = t.replace(/\s*(Risk score|Read:|Average 60-day|Prices:|Sells:).*$/s, ""); if (t.length <= n) return t; const d = t.lastIndexOf(". ", n); return d > 80 ? t.slice(0, d + 1) : t.slice(0, t.lastIndexOf(" ", n)) + "…"; };
+      const risk = (said("Almanac").match(/Risk score ([\d.]+)/) || [])[1];
+      const bought = Object.values((live.trades || {}).buys || {}).reduce((a, b) => a + b, 0);
+      const checks = Object.values(live.checks || {}), pass = checks.filter((c) => c.status === "pass").length;
+      Q.splice(0, Q.length,
+        { id: "almanac", q: cut(said("Almanac")), big: risk || "—", small: "risk score" },
+        { id: "measurer", q: cut(said("Measurer")), big: (said("Measurer").match(/-?\d+(\.\d+)?%/) || ["—"])[0], small: "from the Measurer's read" },
+        { id: "steward", q: cut(said("Steward")), big: bought + "%", small: "of NAV put to work" },
+        { id: "warden", q: cut(said("Warden") || "All five checks pass. Approved as proposed."), big: `${pass}/${checks.length || 5}`, small: "checks passed" });
+      tag = `MAINNET · DECISION #${live.registryId ?? "?"}`;
+      $(".quotes").setAttribute("aria-label", "What the clerks said in the vault's latest cycle on mainnet");
+    }
     const track = $("#qTrack");
     const cards = Q.map((x) => {
       const c = CLERKS.find((k) => k.id === x.id);
       const el = document.createElement("figure"); el.className = "qcard"; el.setAttribute("aria-roledescription", "slide");
       el.innerHTML = `<div><blockquote>${x.q}”</blockquote><figcaption class="qwho"><span class="av">${sigil(x.id)}</span><span>The ${c.name}<small>${c.alias} agent · Stockfoil Index</small></span></figcaption></div>
-        <div class="qside"><span class="v">SIMULATED · HOT CPI</span><b>${x.big}</b><span>${x.small}</span></div>`;
+        <div class="qside"><span class="v">${tag}</span><b>${x.big}</b><span>${x.small}</span></div>`;
       track.append(el); return el;
     });
     let i = 0, paused = REDUCED, timer;
@@ -517,4 +543,8 @@
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
     rv.forEach((e) => io.observe(e));
   } else rv.forEach((e) => e.classList.add("in"));
-})();
+};
+Promise.race([
+  fetch("data/mainnet-cycles.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { window.__mainnetLog = j; }),
+  new Promise((ok) => setTimeout(ok, 2500)),
+]).catch(() => {}).finally(__landing);
