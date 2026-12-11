@@ -333,3 +333,4 @@ img.mark { width: 30px; height: 30px; }
 .addr:hover { text-decoration-thickness: 2px; }
 #mainnet { margin-bottom: 20px; }
 #mainnet .src { max-width: 72ch; line-height: 1.5; }
+a.pill { text-decoration: none; color: var(--green, #18a862); border-color: currentColor; }

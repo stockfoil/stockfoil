@@ -162,8 +162,8 @@
         </li>
         <li>
           <h3>Prices</h3>
-          <p>Every fill within 0.5% of Chainlink. No price older than its limit, and none while the L2 sequencer is down or just restarted. NAV may drop at most 1.5% per rebalance.</p>
-          <div class="chips"><span>Chainlink</span><span>≤ 24 h</span><span>Sequencer feed</span><span>Slippage()</span><span>ValueLoss()</span></div>
+          <p>Every fill within 0.5% of Chainlink. Trades and cash in or out need prices from the last 6 hours (26 for the T-bill fund). Rebalances may lose at most 0.5% of NAV in a week.</p>
+          <div class="chips"><span>Chainlink</span><span>≤ 6 h</span><span>Slippage()</span><span>WeeklyLoss()</span><span>StalePrice()</span></div>
         </li>
         <li>
           <h3>Exits</h3>

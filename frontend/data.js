@@ -1,7 +1,7 @@
 // Scripted data for the agent desk. Nothing here is read from a chain or a market API.
 // Limits mirror GuardrailController defaults in contracts/src/GuardrailController.sol.
 
-const LIMITS = { capStock: 15, capBill: 25, turnover: 5, slippage: 1, minCash: 2, maxAgeH: 24 };
+const LIMITS = { capStock: 15, capBill: 25, turnover: 5, slippage: 0.5, minCash: 2, maxAgeH: 6 };
 
 const HOLDINGS = [
   { sym: "NVDA", name: "NVIDIA", w: 13.5 },
@@ -37,9 +37,9 @@ const AGENTS = {
     name: "Measurer", alias: "Quant", role: "Reads oracle prices and pool depth. Outputs momentum and volatility signals and a trade route.",
     nodes: [
       { id: "px", label: "Chainlink", sub: "stock-token feeds", kind: "input", col: 0, row: 0 },
-      { id: "seq", label: "Sequencer", sub: "uptime feed", kind: "input", col: 0, row: 1 },
+      { id: "seq", label: "Sequencer", sub: "no feed published", kind: "input", col: 0, row: 1 },
       { id: "depth", label: "Pool depth", sub: "DEX quotes", kind: "input", col: 0, row: 2.6 },
-      { id: "fresh", label: "Freshness", sub: "age ≤ 24 h", kind: "check", col: 1, row: 0.5 },
+      { id: "fresh", label: "Freshness", sub: "age ≤ 6 h", kind: "check", col: 1, row: 0.5 },
       { id: "ind", label: "Indicators", sub: "RSI · ATR · vol", kind: "step", col: 2, row: 0 },
       { id: "corr", label: "Correlation", sub: "60-day matrix", kind: "step", col: 2, row: 1.2 },
       { id: "route", label: "Route", sub: "size vs depth", kind: "step", col: 2, row: 2.6 },

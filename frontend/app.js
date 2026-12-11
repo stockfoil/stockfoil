@@ -33,7 +33,7 @@
     if (sc.quant.stale) {
       checks.orc = { s: "fail", t: `${sc.quant.stale} price is 26 h old (limit ${LIMITS.maxAgeH} h). snapshot() needs every listed price, so the vault reverts with StalePrice(${sc.quant.stale}).` };
       verdict = "hold";
-    } else checks.orc = { s: "pass", t: `All ${S.hold.length - 1} feeds updated within ${LIMITS.maxAgeH} h; sequencer up.` };
+    } else checks.orc = { s: "pass", t: `All ${S.hold.length - 1} feeds updated within ${LIMITS.maxAgeH} h.` };
 
     if (sc.quant.slip > LIMITS.slippage) {
       checks.slip = { s: "fail", t: `Expected impact ${fmt(sc.quant.slip)}% is over the ${LIMITS.slippage}% limit. The vault would revert with Slippage(got, minOut).` };
@@ -87,7 +87,7 @@
         out: [["Sent to the Steward", `score ${fmt(m.score, 2)}, ${m.bias}`]],
       },
       quant: {
-        px: [["Feeds read", `${S.hold.length - 1} listed tokens`]], seq: [["Sequencer", "up, 2 days since restart"]],
+        px: [["Feeds read", `${S.hold.length - 1} listed tokens`]], seq: [["Sequencer", "no uptime feed on Robinhood Chain; price age is the guard"]],
         depth: [["Depth", q.depth]],
         fresh: q.stale ? [["Stale", `${q.stale}: last update 26 h ago`], ["Others", "fresh"]] : [["All feeds", `updated within ${LIMITS.maxAgeH} h`]],
         ind: [["Volatility", q.vol], ["RSI", q.rsi]], corr: [["Correlation", q.corr]],
@@ -120,7 +120,7 @@
 
   const DESC = {
     macro: { fred: "Pulls the latest CPI and rate series.", fomc: "Next Fed meeting and what futures price for it.", sec: "New 8-K and 10-Q filings for basket names.", news: "Headlines from a fixed list of feeds.", norm: "Drops duplicates and anything older than the last cycle.", llm: "A model reads the cleaned inputs and writes a short macro view.", score: "Maps the view to a 0–1 risk score and a sector bias.", out: "Hands the score and bias to the Steward." },
-    quant: { px: "Reads each stock token's Chainlink feed.", seq: "Checks the L2 sequencer uptime feed before trusting prices.", depth: "Quotes pool depth to size trades.", fresh: "Refuses any price older than the asset's max age.", ind: "Volatility, RSI and ATR per name.", corr: "How much the basket moves together.", route: "Expected price impact at the proposed size.", sig: "Momentum and volatility flags.", out: "Hands signals and the route to the Steward." },
+    quant: { px: "Reads each stock token's Chainlink feed.", seq: "Robinhood Chain publishes no sequencer uptime feed, so price age is the guard.", depth: "Quotes pool depth to size trades.", fresh: "Refuses any price older than the asset's max age.", ind: "Volatility, RSI and ATR per name.", corr: "How much the basket moves together.", route: "Expected price impact at the proposed size.", sig: "Momentum and volatility flags.", out: "Hands signals and the route to the Steward." },
     pm: { inM: "Macro score and bias.", inQ: "Quant signals and route.", hold: "Current weights from the vault's snapshot().", opt: "Turns both reports into target weights.", deb: "A model writes the case for the trade; the transcript becomes the rationale.", risk: "Sends the proposal to the Warden and waits.", tx: "Builds swap legs. minOut comes from the oracle, not from the model.", sign: "Signs with the executor key. That key can call rebalance() and nothing else.", reb: "The vault runs its own checks and reverts on any breach.", reg: "Stores the rationale hash next to the trades." },
     risk: { prop: "Target weights from the Steward.", lim: "Reads the current limits from GuardrailController.", orc: "Every listed price must be fresh or NAV can't be computed.", cap: "No stock above 15% (T-bills 25%).", turn: "Basket assets sold today stay within 5% of NAV.", slip: "Expected fill must be within 0.5% of the oracle price.", cash: "At least 2% stays in USDG for withdrawals.", verdict: "Approve, trim to fit, or hold.", out: "Sends the final weights back to the Steward." },
   };
